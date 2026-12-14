@@ -231,7 +231,7 @@
     scope.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
     scope.querySelectorAll('[aria-describedby]').forEach(function (el) {
       var parts = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (id) {
-        return id && !/Err$/.test(id);
+        return id && !/Err$/.test(id) && id !== 'critTotal';
       });
       if (parts.length) el.setAttribute('aria-describedby', parts.join(' '));
       else el.removeAttribute('aria-describedby');
@@ -279,7 +279,16 @@
       if (radioValue('rank_score') === 'yes') {
         var reveal = document.getElementById('rankReveal');
         if (namedCriteria() < 1) bad(reveal, 'rankErr', MSG.criterion, firstEmptyCrit());
-        else if (critTotal() !== 100) bad(reveal, 'rankErr', MSG.weights, document.querySelector('#crows .weight'));
+        else if (critTotal() !== 100) {
+          /* The total line already says the weights must add up to 100. */
+          var weight = document.querySelector('#crows .weight');
+          if (reveal) reveal.setAttribute('aria-invalid', 'true');
+          if (weight) {
+            weight.setAttribute('aria-invalid', 'true');
+            weight.setAttribute('aria-describedby', 'critTotal');
+          }
+          if (!problem) problem = { focus: weight };
+        }
       }
     } else if (n === 7) {
       if (!radioValue('format')) bad(document.getElementById('formatCards'), 'formatErr', MSG.choose);
@@ -1191,6 +1200,17 @@
       b.addEventListener('click', function () { setLang(b.dataset.lang); });
     });
     var wrap = document.querySelector('.wrap');
+    wrap.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var t = e.target;
+      if (!t || !t.classList || !t.classList.contains('sr')) return;
+      if (t.type !== 'checkbox' && t.type !== 'radio') return;
+      e.preventDefault();
+      if (t.type === 'checkbox') t.checked = !t.checked;
+      else if (!t.checked) t.checked = true;
+      else return;
+      t.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     wrap.addEventListener('input', function (e) {
       var t = e.target;
       if (!t || !t.classList) return;

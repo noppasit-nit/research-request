@@ -163,7 +163,12 @@
   .nav .btn.secondary { background: none; color: #4b5563; padding: 10px 4px; }
   .backreview { display: none; }
   body.from-review .backreview { display: inline-block; }
-  body.from-review .nav .right > .btn:not(.backreview) { background: none; color: #4b5563; padding: 10px 4px; }
+  body.from-review .nav .right > .btn:not(.backreview) {
+    background: none; color: #4b5563;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-sizing: border-box; min-width: 44px; min-height: 44px;
+    padding: 11px 6px;
+  }
   .total { margin: 12px 0 0; font-size: 14px; color: #6b7280; font-weight: 500; }
   .total.ok { color: #0f766e; }
   .total.over { color: #b91c1c; }
@@ -334,6 +339,7 @@
 
   @media (max-width: 599px) {
     .chip { min-height: 44px; }
+    .card input.inline { min-height: 44px; padding-top: 11px; padding-bottom: 11px; }
     .seg label { min-height: 44px; min-width: 44px; }
     .ptabs button { min-height: 44px; }
     .btn { min-height: 44px; }
