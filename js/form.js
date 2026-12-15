@@ -889,9 +889,21 @@
     b.className = 'rowx';
     b.dataset.enAria = 'Remove row';
     b.dataset.thAria = 'ลบแถว';
-    b.setAttribute('aria-label', curLang === 'th' ? 'ลบแถว' : 'Remove row');
+    var label = curLang === 'th' ? 'ลบแถว' : 'Remove row';
+    b.setAttribute('aria-label', label);
+    b.title = label;
     b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     return b;
+  }
+  function ensureInbox(input) {
+    if (!input) return null;
+    var parent = input.parentElement;
+    if (parent && parent.classList.contains('inbox')) return parent;
+    var wrap = document.createElement('span');
+    wrap.className = 'inbox';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    return wrap;
   }
   function syncOptNote() {
     var note = document.getElementById('optNote');
@@ -906,10 +918,13 @@
     for (var i = 0; i < rows.length; i++) {
       var n = rows[i].querySelector(':scope > .n');
       if (n) n.textContent = String(i + 1);
-      var x = rows[i].querySelector(':scope > .rowx');
+      var input = rows[i].querySelector('input[type="text"]:not(.weight)');
+      var wrap = ensureInbox(input);
+      var x = rows[i].querySelector('.rowx');
       if (!showBin) {
         if (x) x.parentNode.removeChild(x);
-      } else if (!x) rows[i].appendChild(makeRowX());
+      } else if (!x && wrap) wrap.appendChild(makeRowX());
+      else if (x && wrap && x.parentNode !== wrap) wrap.appendChild(x);
     }
     nameBareInputs();
     if (boxId === 'qrows') {
@@ -949,7 +964,7 @@
     if (max && count >= max) return null;
     var r = document.createElement('div');
     r.className = 'row';
-    r.innerHTML = '<span class="n">' + (count + 1) + '</span><input type="text" maxlength="300">';
+    r.innerHTML = '<span class="n">' + (count + 1) + '</span><span class="inbox"><input type="text" maxlength="300"></span>';
     box.appendChild(r);
     wireLimits(r);
     refreshRows(boxId);
@@ -963,7 +978,7 @@
     r.className = 'crit';
     var phEn = 'e.g. Quality';
     var phTh = 'เช่น คุณภาพ';
-    r.innerHTML = '<input type="text" maxlength="300" data-en-ph="' + phEn + '" data-th-ph="' + phTh + '" placeholder="' + (curLang === 'th' ? phTh : phEn) + '"><div class="pct"><input class="weight" type="text" inputmode="numeric" maxlength="3" placeholder="0–100"><span>%</span></div>';
+    r.innerHTML = '<span class="inbox"><input type="text" maxlength="300" data-en-ph="' + phEn + '" data-th-ph="' + phTh + '" placeholder="' + (curLang === 'th' ? phTh : phEn) + '"></span><div class="pct"><input class="weight" type="text" inputmode="numeric" maxlength="3" placeholder="0–100"><span>%</span></div>';
     box.appendChild(r);
     wireLimits(r);
     refreshRows('crows');
@@ -1903,7 +1918,9 @@
       node.placeholder = curLang === 'th' ? node.dataset.thPh : node.dataset.enPh;
     });
     document.querySelectorAll('[data-en-aria]').forEach(function (node) {
-      node.setAttribute('aria-label', curLang === 'th' ? node.dataset.thAria : node.dataset.enAria);
+      var text = curLang === 'th' ? node.dataset.thAria : node.dataset.enAria;
+      node.setAttribute('aria-label', text);
+      if (node.classList.contains('rowx')) node.title = text;
     });
     document.querySelectorAll('.pcard').forEach(function (c) {
       var img = c.querySelector('img');
@@ -2025,12 +2042,14 @@
       return next && next.classList.contains('count') ? next : null;
     }
     if (el.closest && el.closest('.crit')) return el.closest('.crit').querySelector(':scope > .count');
-    var sib = el.nextElementSibling;
+    var wrap = el.closest && el.closest('.inbox');
+    var sib = wrap ? wrap.nextElementSibling : el.nextElementSibling;
     return sib && sib.classList.contains('count') ? sib : null;
   }
   function placeCount(el, node) {
     if (el.id === 'ctySearch') el.closest('.cp-box').insertAdjacentElement('afterend', node);
     else if (el.closest && el.closest('.crit')) el.closest('.crit').appendChild(node);
+    else if (el.closest && el.closest('.inbox')) el.closest('.inbox').insertAdjacentElement('afterend', node);
     else el.insertAdjacentElement('afterend', node);
   }
   function textLimit(el) {

@@ -137,8 +137,8 @@
     <span class="label" id="qLbl" data-en="Your research questions" data-th="คำถามวิจัยของคุณ">Your research questions</span>
     <p class="hint" id="qHint" data-en="Most important first. e.g. Which mango juice brands lead in Vietnam?" data-th="เรียงจากข้อที่สำคัญที่สุด เช่น น้ำมะม่วงแบรนด์ใดเป็นผู้นำในเวียดนาม">Most important first. e.g. Which mango juice brands lead in Vietnam?</p>
     <div class="rows" id="qrows" role="group" aria-required="true" aria-labelledby="qLbl" aria-describedby="qHint">
-      <div class="row"><span class="n">1</span><input type="text"></div>
-      <div class="row"><span class="n">2</span><input type="text"></div>
+      <div class="row"><span class="n">1</span><span class="inbox"><input type="text"></span></div>
+      <div class="row"><span class="n">2</span><span class="inbox"><input type="text"></span></div>
     </div>
     <button type="button" class="addlink" data-add="qrows" data-max="3" data-en="+ Add a question" data-th="+ เพิ่มคำถาม">+ Add a question</button>
     <div class="err" id="questionsErr" data-en="Add at least one question" data-th="กรุณาเพิ่มคำถามอย่างน้อย 1 ข้อ">Add at least one question</div>
@@ -328,8 +328,8 @@
     <span class="label" data-en="Options you want evaluated" data-th="ตัวเลือกที่ต้องการให้ประเมิน">Options you want evaluated</span>
     <p class="hint" data-en="Choices you already have in mind. e.g. 3 distributors in Vietnam, 4 flavor ideas" data-th="ตัวเลือกที่คุณมีอยู่ในใจแล้ว เช่น ผู้จัดจำหน่าย 3 รายในเวียดนาม หรือไอเดียรสชาติ 4 แบบ">Choices you already have in mind. e.g. 3 distributors in Vietnam, 4 flavor ideas</p>
     <div class="rows" id="orows">
-      <div class="row"><span class="n">1</span><input type="text"></div>
-      <div class="row"><span class="n">2</span><input type="text"></div>
+      <div class="row"><span class="n">1</span><span class="inbox"><input type="text"></span></div>
+      <div class="row"><span class="n">2</span><span class="inbox"><input type="text"></span></div>
     </div>
     <p class="optnote" id="optNote" hidden data-en="More options take longer to research and use more of the research budget." data-th="ยิ่งมีตัวเลือกมาก ยิ่งใช้เวลาและทรัพยากรในการวิจัยมากขึ้น">More options take longer to research and use more of the research budget.</p>
     <button type="button" class="addlink" data-add="orows" data-en="+ Add an option" data-th="+ เพิ่มตัวเลือก">+ Add an option</button>
@@ -342,8 +342,8 @@
       <p class="hint" data-en="e.g. Price 60%, Reach 40%." data-th="เช่น ราคา 60% การเข้าถึง 40%">e.g. Price 60%, Reach 40%.</p>
       <div class="crithead"><span data-en="Criterion" data-th="เกณฑ์">Criterion</span><span data-en="Importance" data-th="ความสำคัญ">Importance</span></div>
       <div class="rows" id="crows">
-        <div class="crit"><input type="text" placeholder="e.g. Price" data-en-ph="e.g. Price" data-th-ph="เช่น ราคา"><div class="pct"><input class="weight" type="text" inputmode="numeric" maxlength="3" placeholder="0–100"><span>%</span></div></div>
-        <div class="crit"><input type="text" placeholder="e.g. Reach" data-en-ph="e.g. Reach" data-th-ph="เช่น การเข้าถึง"><div class="pct"><input class="weight" type="text" inputmode="numeric" maxlength="3" placeholder="0–100"><span>%</span></div></div>
+        <div class="crit"><span class="inbox"><input type="text" placeholder="e.g. Price" data-en-ph="e.g. Price" data-th-ph="เช่น ราคา"></span><div class="pct"><input class="weight" type="text" inputmode="numeric" maxlength="3" placeholder="0–100"><span>%</span></div></div>
+        <div class="crit"><span class="inbox"><input type="text" placeholder="e.g. Reach" data-en-ph="e.g. Reach" data-th-ph="เช่น การเข้าถึง"></span><div class="pct"><input class="weight" type="text" inputmode="numeric" maxlength="3" placeholder="0–100"><span>%</span></div></div>
       </div>
       <p class="total" id="critTotal" aria-live="polite"></p>
       <div class="totalbar" id="critBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
