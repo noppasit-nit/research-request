@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+<div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
 
 <div class="topbar">
   <span class="brand">Malee Research</span>
@@ -45,12 +46,16 @@
 </div>
 
 <div class="wrap">
+<p class="draftnote" id="draftNote" hidden>
+  <span class="draftmsg"><span data-en="We brought back your saved answers" data-th="เราดึงคำตอบที่บันทึกไว้กลับมาให้">We brought back your saved answers</span> · <a href="#step1" id="draftFresh" data-en="Start fresh" data-th="เริ่มใหม่">Start fresh</a></span>
+  <button type="button" id="draftDismiss" class="draftx" aria-label="Dismiss" data-en-aria="Dismiss" data-th-aria="ปิด">×</button>
+</p>
 
 <!-- STEP 1 -->
 <section class="box screen on" id="step1" data-screen="form">
   <div class="stepno" data-en="Step 1 of 8" data-th="ขั้นตอนที่ 1 จาก 8">Step 1 of 8</div>
   <div class="progress"><span style="width:12.5%"></span></div>
-  <h1 class="steptitle" data-en="About you" data-th="เกี่ยวกับคุณ">About you</h1>
+  <h1 class="steptitle" tabindex="-1" data-en="About you" data-th="เกี่ยวกับคุณ">About you</h1>
   <p class="stepsub" data-en="All questions are required unless marked (optional)." data-th="ทุกข้อต้องตอบ ยกเว้นข้อที่ระบุว่า (ไม่บังคับ)">All questions are required unless marked (optional).</p>
 
   <div class="q first" data-key="name">
@@ -83,7 +88,7 @@
       <label class="chip"><input class="sr" type="checkbox" name="used_by" value="Sales"><span data-en="Sales" data-th="ฝ่ายขาย">Sales</span></label>
       <label class="chip" data-other><input class="sr" type="checkbox" name="used_by" value="Other"><span data-en="Other" data-th="อื่น ๆ">Other</span></label>
     </div>
-    <div class="chip-other-field"><input type="text" placeholder="Other" data-en-ph="Other" data-th-ph="อื่น ๆ"></div>
+    <div class="chip-other-field"><input type="text" placeholder="Other" data-en-ph="Other" data-th-ph="อื่น ๆ" aria-label="Other" data-en-aria="Other" data-th-aria="อื่น ๆ"></div>
   </div>
 
   <div class="nav">
@@ -96,7 +101,7 @@
 <section class="box screen" id="step2" data-screen="form">
   <div class="stepno" data-en="Step 2 of 8" data-th="ขั้นตอนที่ 2 จาก 8">Step 2 of 8</div>
   <div class="progress"><span style="width:25%"></span></div>
-  <h1 class="steptitle" data-en="Your request" data-th="คำขอของคุณ">Your request</h1>
+  <h1 class="steptitle" tabindex="-1" data-en="Your request" data-th="คำขอของคุณ">Your request</h1>
 
   <div class="q first" data-key="topic">
     <label class="label" for="topic" data-en="Topic" data-th="หัวข้อ">Topic</label>
@@ -111,7 +116,7 @@
       <label class="card"><input class="sr" type="radio" name="research_type" value="White space"><span class="t" data-en="White space" data-th="ช่องว่างในตลาด">White space</span><span class="d" data-en="What nobody offers yet, and who could" data-th="สิ่งที่ยังไม่มีใครนำเสนอ และใครมีโอกาสทำได้">What nobody offers yet, and who could</span></label>
       <label class="card"><input class="sr" type="radio" name="research_type" value="Market entry overview"><span class="t" data-en="Market entry overview" data-th="ภาพรวมการเข้าสู่ตลาด">Market entry overview</span><span class="d" data-en="What it takes to sell in a country" data-th="สิ่งที่ต้องเตรียมเพื่อจำหน่ายในประเทศนั้น">What it takes to sell in a country</span></label>
       <label class="card"><input class="sr" type="radio" name="research_type" value="Product benchmark"><span class="t" data-en="Product benchmark" data-th="เปรียบเทียบผลิตภัณฑ์">Product benchmark</span><span class="d" data-en="Compare products side by side" data-th="เปรียบเทียบผลิตภัณฑ์แบบเคียงข้างกัน">Compare products side by side</span></label>
-      <label class="card" data-other><input class="sr" type="radio" name="research_type" value="Something else"><span class="t" data-en="Something else" data-th="อื่น ๆ">Something else</span><input class="inline" type="text" placeholder="Something else" data-en-ph="Something else" data-th-ph="อื่น ๆ"></label>
+      <label class="card" data-other><input class="sr" type="radio" name="research_type" value="Something else"><span class="t" data-en="Something else" data-th="อื่น ๆ">Something else</span><input class="inline" type="text" placeholder="Something else" data-en-ph="Something else" data-th-ph="อื่น ๆ" aria-label="Something else" data-en-aria="Something else" data-th-aria="อื่น ๆ"></label>
     </div>
     <div class="err" id="typeErr" data-en="Please choose one" data-th="กรุณาเลือก 1 ข้อ">Please choose one</div>
   </div>
@@ -123,7 +128,7 @@
       <label class="card"><input class="sr" type="radio" name="purpose" value="Pricing"><span class="t" data-en="Pricing" data-th="การกำหนดราคา">Pricing</span></label>
       <label class="card"><input class="sr" type="radio" name="purpose" value="Campaign or marketing plan"><span class="t" data-en="Campaign or marketing plan" data-th="แคมเปญหรือแผนการตลาด">Campaign or marketing plan</span></label>
       <label class="card"><input class="sr" type="radio" name="purpose" value="Partner or investment"><span class="t" data-en="Partner or investment" data-th="พันธมิตรหรือการลงทุน">Partner or investment</span></label>
-      <label class="card" data-other><input class="sr" type="radio" name="purpose" value="Other"><span class="t" data-en="Other" data-th="อื่น ๆ">Other</span><input class="inline" type="text" placeholder="Other" data-en-ph="Other" data-th-ph="อื่น ๆ"></label>
+      <label class="card" data-other><input class="sr" type="radio" name="purpose" value="Other"><span class="t" data-en="Other" data-th="อื่น ๆ">Other</span><input class="inline" type="text" placeholder="Other" data-en-ph="Other" data-th-ph="อื่น ๆ" aria-label="Other" data-en-aria="Other" data-th-aria="อื่น ๆ"></label>
     </div>
     <div class="err" id="purposeErr" data-en="Please choose one" data-th="กรุณาเลือก 1 ข้อ">Please choose one</div>
   </div>
@@ -139,7 +144,7 @@
   </div>
   <div class="q" data-key="decision">
     <label class="label" for="decision" data-en="What decision will this help you make?" data-th="งานวิจัยนี้จะช่วยคุณตัดสินใจเรื่องใด?">What decision will this help you make?</label>
-    <textarea id="decision" name="decision" rows="2" aria-required="true" placeholder="e.g. Whether to launch Malee mango juice in Vietnam in 2027" data-en-ph="e.g. Whether to launch Malee mango juice in Vietnam in 2027" data-th-ph="เช่น จะเปิดตัวน้ำมะม่วง Malee ในเวียดนามในปี 2027 หรือไม่"></textarea>
+    <textarea id="decision" name="decision" rows="2" aria-required="true" placeholder="e.g. Whether to launch Malee mango juice in Vietnam" data-en-ph="e.g. Whether to launch Malee mango juice in Vietnam" data-th-ph="เช่น จะเปิดตัวน้ำมะม่วง Malee ในเวียดนามหรือไม่"></textarea>
     <div class="err" id="decisionErr" data-en="Please fill this in" data-th="กรุณากรอกข้อมูลนี้">Please fill this in</div>
   </div>
 
@@ -153,7 +158,7 @@
 <section class="box screen" id="step3" data-screen="form">
   <div class="stepno" data-en="Step 3 of 8" data-th="ขั้นตอนที่ 3 จาก 8">Step 3 of 8</div>
   <div class="progress"><span style="width:37.5%"></span></div>
-  <h1 class="steptitle" data-en="Product and consumer" data-th="ผลิตภัณฑ์และผู้บริโภค">Product and consumer</h1>
+  <h1 class="steptitle" tabindex="-1" data-en="Product and consumer" data-th="ผลิตภัณฑ์และผู้บริโภค">Product and consumer</h1>
 
   <div class="q first" data-key="product">
     <span class="label" id="productLbl"><span data-en="Which product is this about?" data-th="คำขอนี้เกี่ยวกับผลิตภัณฑ์ใด?">Which product is this about?</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></span>
@@ -203,7 +208,8 @@
       <label class="chip"><input class="sr" type="checkbox" name="product_category" value="Plant-based"><span data-en="Plant-based" data-th="ผลิตภัณฑ์จากพืช">Plant-based</span></label>
       <label class="chip" data-other><input class="sr" type="checkbox" name="product_category" value="Other"><span data-en="Other" data-th="อื่น ๆ">Other</span></label>
     </div>
-    <div class="chip-other-field"><input type="text" placeholder="Other" data-en-ph="Other" data-th-ph="อื่น ๆ"></div>
+    <div class="chip-other-field"><input type="text" placeholder="Other" data-en-ph="Other" data-th-ph="อื่น ๆ" aria-label="Other product category" data-en-aria="Other product category" data-th-aria="หมวดผลิตภัณฑ์อื่น"></div>
+    <div class="err" id="catErr" data-en="Please fill this in" data-th="กรุณากรอกข้อมูลนี้">Please fill this in</div>
   </div>
   <div class="q" data-key="target_consumer">
     <label class="label" for="consumer"><span data-en="Who's the target consumer?" data-th="กลุ่มผู้บริโภคเป้าหมายคือใคร?">Who's the target consumer?</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></label>
@@ -220,7 +226,7 @@
 <section class="box screen" id="step4" data-screen="form">
   <div class="stepno" data-en="Step 4 of 8" data-th="ขั้นตอนที่ 4 จาก 8">Step 4 of 8</div>
   <div class="progress"><span style="width:50%"></span></div>
-  <h1 class="steptitle" data-en="Where and what to cover" data-th="พื้นที่และหัวข้อที่ต้องการ">Where and what to cover</h1>
+  <h1 class="steptitle" tabindex="-1" data-en="Where and what to cover" data-th="พื้นที่และหัวข้อที่ต้องการ">Where and what to cover</h1>
 
   <div class="q first" data-key="countries">
     <span class="label" id="countriesLbl" data-en="Which countries?" data-th="ประเทศใดบ้าง?">Which countries?</span>
@@ -274,7 +280,7 @@
       <label class="chip"><input class="sr" type="checkbox" name="cover" value="Raw material and supply"><span data-en="Raw material and supply" data-th="วัตถุดิบและการจัดหา">Raw material and supply</span></label>
       <label class="chip" data-other><input class="sr" type="checkbox" name="cover" value="Other"><span data-en="Other" data-th="อื่น ๆ">Other</span></label>
     </div>
-    <div class="chip-other-field"><input type="text" placeholder="e.g. halal certification" data-en-ph="e.g. halal certification" data-th-ph="เช่น การรับรองฮาลาล"></div>
+    <div class="chip-other-field"><input type="text" placeholder="e.g. halal certification" data-en-ph="e.g. halal certification" data-th-ph="เช่น การรับรองฮาลาล" aria-label="Other topic to cover" data-en-aria="Other topic to cover" data-th-aria="หัวข้ออื่นที่ต้องการให้ครอบคลุม"></div>
     <div class="err" id="coverErr" data-en="Please choose at least one" data-th="กรุณาเลือกอย่างน้อย 1 ข้อ">Please choose at least one</div>
   </div>
   <div class="q" data-key="recency">
@@ -299,7 +305,8 @@
       <label class="chip"><input class="sr" type="checkbox" name="sources_languages" value="Thai"><span data-en="Thai" data-th="ไทย">Thai</span></label>
       <label class="chip"><input class="sr" type="checkbox" name="sources_languages" value="Vietnamese"><span data-en="Vietnamese" data-th="เวียดนาม">Vietnamese</span></label>
     </div>
-    <div class="chip-other-field"><input type="text" placeholder="e.g. Chinese" data-en-ph="e.g. Chinese" data-th-ph="เช่น จีน"></div>
+    <div class="chip-other-field"><input type="text" placeholder="e.g. Chinese" data-en-ph="e.g. Chinese" data-th-ph="เช่น จีน" aria-label="Other language" data-en-aria="Other language" data-th-aria="ภาษาอื่น"></div>
+    <div class="err" id="langErr" data-en="Please fill this in" data-th="กรุณากรอกข้อมูลนี้">Please fill this in</div>
     <button type="button" class="addlink" id="addLang" data-en="+ Add a language" data-th="+ เพิ่มภาษา">+ Add a language</button>
   </div>
 
@@ -313,7 +320,7 @@
 <section class="box screen" id="step5" data-screen="form">
   <div class="stepno" data-en="Step 5 of 8" data-th="ขั้นตอนที่ 5 จาก 8">Step 5 of 8</div>
   <div class="progress"><span style="width:62.5%"></span></div>
-  <h1 class="steptitle" data-en="Specifics (optional)" data-th="รายละเอียดเพิ่มเติม (ไม่บังคับ)">Specifics (optional)</h1>
+  <h1 class="steptitle" tabindex="-1" data-en="Specifics (optional)" data-th="รายละเอียดเพิ่มเติม (ไม่บังคับ)">Specifics (optional)</h1>
   <p class="stepsub" data-en="Skip this step if none of it applies" data-th="ข้ามขั้นตอนนี้ได้ หากไม่มีข้อใดเกี่ยวข้อง">Skip this step if none of it applies</p>
 
   <div class="q first" data-key="options">
@@ -361,7 +368,7 @@
 <section class="box screen" id="step6" data-screen="form">
   <div class="stepno" data-en="Step 6 of 8" data-th="ขั้นตอนที่ 6 จาก 8">Step 6 of 8</div>
   <div class="progress"><span style="width:75%"></span></div>
-  <h1 class="steptitle" data-en="Background (optional)" data-th="ข้อมูลประกอบ (ไม่บังคับ)">Background (optional)</h1>
+  <h1 class="steptitle" tabindex="-1" data-en="Background (optional)" data-th="ข้อมูลประกอบ (ไม่บังคับ)">Background (optional)</h1>
 
   <div class="q first" data-key="useful_data">
     <label class="label" for="links" data-en="Useful data or links you've seen" data-th="ข้อมูลหรือลิงก์ที่เป็นประโยชน์ที่คุณเคยพบ">Useful data or links you've seen</label>
@@ -379,7 +386,7 @@
 <section class="box screen" id="step7" data-screen="form">
   <div class="stepno" data-en="Step 7 of 8" data-th="ขั้นตอนที่ 7 จาก 8">Step 7 of 8</div>
   <div class="progress"><span style="width:87.5%"></span></div>
-  <h1 class="steptitle" data-en="Report and timing" data-th="รายงานและกำหนดเวลา">Report and timing</h1>
+  <h1 class="steptitle" tabindex="-1" data-en="Report and timing" data-th="รายงานและกำหนดเวลา">Report and timing</h1>
 
   <div class="q first" data-key="format">
     <span class="label" id="formatLbl" data-en="Format" data-th="รูปแบบไฟล์">Format</span>
@@ -429,7 +436,7 @@
 <section class="box screen" id="step8" data-screen="form">
   <div class="stepno" data-en="Step 8 of 8" data-th="ขั้นตอนที่ 8 จาก 8">Step 8 of 8</div>
   <div class="progress"><span style="width:100%"></span></div>
-  <h1 class="steptitle" data-en="Check your answers" data-th="ตรวจสอบคำตอบ">Check your answers</h1>
+  <h1 class="steptitle" tabindex="-1" data-en="Check your answers" data-th="ตรวจสอบคำตอบ">Check your answers</h1>
   <p class="revstatus" id="revStatus" aria-live="polite"></p>
   <div id="review"></div>
   <div class="nav">
@@ -475,7 +482,7 @@
     <div class="tile"><div class="v sdone" id="countDone">…</div><div class="k" data-en="Done" data-th="เสร็จแล้ว">Done</div></div>
   </div>
   <div class="tools">
-    <div class="search"><input type="search" id="ticketSearch" placeholder="Search ticket number, e.g. REQ-0042" data-en-ph="Search ticket number, e.g. REQ-0042" data-th-ph="ค้นหาหมายเลขคำขอ เช่น REQ-0042"></div>
+    <div class="search"><input type="search" id="ticketSearch" placeholder="Search ticket number, e.g. REQ-0042" data-en-ph="Search ticket number, e.g. REQ-0042" data-th-ph="ค้นหาหมายเลขคำขอ เช่น REQ-0042" aria-label="Search ticket number" data-en-aria="Search ticket number" data-th-aria="ค้นหาหมายเลขคำขอ"></div>
     <select id="sortSel" aria-label="Sort" data-en-aria="Sort" data-th-aria="เรียงลำดับ">
       <option value="newest" data-en="Newest" data-th="ใหม่ล่าสุด">Newest</option>
       <option value="oldest" data-en="Oldest" data-th="เก่าสุด">Oldest</option>

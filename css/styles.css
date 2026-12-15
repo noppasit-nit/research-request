@@ -16,12 +16,6 @@
     max-width: 720px; margin: 0 auto; padding: 20px 0 16px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .tabs { display: flex; gap: 22px; }
-  .tabs a {
-    text-decoration: none; color: #6b7280; font-weight: 500; padding: 4px 0 6px;
-    border-bottom: 2px solid transparent;
-  }
-  .tabs a.active { color: #1f2937; border-bottom-color: #1f2937; }
   .lang { display: flex; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; background: #fff; }
   .lang button {
     border: 0; background: transparent; padding: 4px 10px; color: #6b7280; cursor: pointer; font-size: 13px; font-weight: 500;
@@ -51,8 +45,6 @@
   .label .opt { font-weight: 400; color: #6b7280; }
   .hint { color: #6b7280; font-size: 13px; margin: -4px 0 10px; }
   .hint.below { margin: 6px 0 0; }
-  .note { color: #6b7280; font-size: 12px; margin: 0 0 10px; }
-
   input[type=text], input[type=email], input[type=date], input[type=search], textarea, select {
     width: 100%; font: inherit; color: #1f2937; background: #fff;
     border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; outline: none;
@@ -137,8 +129,6 @@
   .pcard .img img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .pcard .nm { font-size: 14px; font-weight: 500; }
   .pcard.sel { border-color: #0f766e; background: #ecfdf5; }
-  .pcard.placeholder { cursor: default; border-style: dashed; }
-  .pcard.placeholder .img { color: #6f7785; font-size: 12px; padding: 8px; }
   .plaincards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
 
   /* criteria */
@@ -160,7 +150,6 @@
   .btn.ghost { background: none; color: #4b5563; padding: 10px 4px; }
   .btn.ghost.hidden { visibility: hidden; }
   .nav .right { display: flex; align-items: center; gap: 18px; }
-  .nav .btn.secondary { background: none; color: #4b5563; padding: 10px 4px; }
   .backreview { display: none; }
   body.from-review .backreview { display: inline-block; }
   body.from-review .nav .right > .btn:not(.backreview) {
@@ -188,21 +177,17 @@
   .done h1 { font-size: 24px; font-weight: 600; margin: 0 0 18px; }
   .done .tl { color: #6b7280; margin: 0; }
   .ticket { font-size: 40px; font-weight: 600; color: #0f766e; letter-spacing: 0.5px; margin: 2px 0 8px; }
-  .tagline { margin: 0 0 24px; }
   .summary dd.na { color: #6b7280; font-weight: 400; }
   .summary { position: relative; text-align: left; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 16px 0 16px; margin: 0 auto 20px; max-width: 440px; }
   .summary dl { display: grid; grid-template-columns: 120px 1fr; row-gap: 8px; margin: 0; }
   .summary dt { color: #6b7280; }
   .summary dd { margin: 0; font-weight: 500; }
   .tag { font-size: 11px; color: #6b7280; border: 1px solid #e5e7eb; border-radius: 4px; padding: 1px 6px; font-weight: 400; }
-  .summary .extag { position: absolute; right: 0; top: 10px; }
   .done .mail { color: #4b5563; margin: 0 0 24px; }
   .done .links { display: flex; gap: 24px; justify-content: center; }
   .done .links a { color: #0f766e; font-weight: 500; }
 
   /* status */
-  .boxhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
-  .boxhead h1 { font-size: 22px; font-weight: 600; margin: 0; }
   .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
   .tile { border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; background: #fff; }
   .tile .k { color: #6b7280; font-size: 14px; margin-top: 2px; }
@@ -392,3 +377,23 @@
   }
   .chip.added .chipx::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
   .chip.added .chipx:hover { color: #b91c1c; }
+
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .count { margin: 4px 0 0; color: #4b5563; font-size: 13px; line-height: 1.4; text-align: right; }
+  .crit > .count { grid-column: 1 / -1; margin: 0; }
+  .count[hidden] { display: none !important; }
+  .draftnote {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 0 0 14px; padding: 8px 4px 8px 12px;
+    background: #f3f4f6; color: #1f2937; font-size: 14px; line-height: 1.4; border-radius: 8px;
+  }
+  .draftnote[hidden] { display: none !important; }
+  .draftnote .draftmsg { margin: 0; }
+  .draftnote a { color: inherit; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+  .draftx {
+    position: relative; flex: none; width: 24px; height: 24px; margin: 0; padding: 0;
+    border: 0; border-radius: 999px; background: none; color: #4b5563;
+    font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .draftx::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+  .steptitle:focus { outline: none; }
