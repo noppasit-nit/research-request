@@ -890,7 +890,7 @@
     b.dataset.enAria = 'Remove row';
     b.dataset.thAria = 'ลบแถว';
     b.setAttribute('aria-label', curLang === 'th' ? 'ลบแถว' : 'Remove row');
-    b.textContent = '\u00d7';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     return b;
   }
   function syncOptNote() {
@@ -902,11 +902,12 @@
     var box = document.getElementById(boxId);
     if (!box) return;
     var rows = rowItems(box);
+    var showBin = rows.length >= 2;
     for (var i = 0; i < rows.length; i++) {
       var n = rows[i].querySelector(':scope > .n');
       if (n) n.textContent = String(i + 1);
       var x = rows[i].querySelector(':scope > .rowx');
-      if (i === 0) {
+      if (!showBin) {
         if (x) x.parentNode.removeChild(x);
       } else if (!x) rows[i].appendChild(makeRowX());
     }
@@ -923,14 +924,21 @@
     if (boxId === 'orows') syncOptNote();
     persist();
   }
+  function neighborRow(row, dir) {
+    var sib = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+    while (sib && !sib.classList.contains('row') && !sib.classList.contains('crit')) {
+      sib = dir < 0 ? sib.previousElementSibling : sib.nextElementSibling;
+    }
+    return sib;
+  }
   function removeRow(row) {
     var box = row.parentNode;
-    var prev = row.previousElementSibling;
-    while (prev && !prev.classList.contains('row') && !prev.classList.contains('crit')) prev = prev.previousElementSibling;
+    if (rowItems(box).length <= 1) return;
+    var focusRow = neighborRow(row, -1) || neighborRow(row, 1);
     var id = box.id;
     box.removeChild(row);
     refreshRows(id);
-    var input = prev && (prev.querySelector('input[type="text"]:not(.weight)') || prev.querySelector('input'));
+    var input = focusRow && (focusRow.querySelector('input[type="text"]:not(.weight)') || focusRow.querySelector('input'));
     if (input) {
       try { input.focus(); } catch (e) {}
     }
