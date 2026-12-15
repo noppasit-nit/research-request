@@ -29,7 +29,8 @@
 
 <section class="how" id="how">
   <h2 data-en="How it works" data-th="ขั้นตอน">How it works</h2>
-  <ol class="steps">
+  <p class="howline" id="howline"><span data-en="Submit, review, approve, research, cross-check, report" data-th="ส่งคำขอ, ตรวจคำขอ, อนุมัติ, ค้นคว้า, ตรวจทาน, รายงาน">Submit, review, approve, research, cross-check, report</span> <button type="button" class="addlink" id="howToggle" aria-expanded="false" aria-controls="howList" data-en="See all steps" data-th="ดูขั้นตอนทั้งหมด">See all steps</button></p>
+  <ol class="steps" id="howList">
       <li><span class="n">1</span><span class="t" data-en="Submit" data-th="ส่งคำขอ">Submit</span><span class="d" data-en="Fill the form, get a ticket number" data-th="กรอกฟอร์ม รับเลขคำขอ">Fill the form, get a ticket number</span></li>
       <li><span class="n">2</span><span class="t" data-en="Review" data-th="ตรวจคำขอ">Review</span><span class="d" data-en="We check it and ask for anything missing" data-th="เราตรวจและสอบถามข้อมูลที่ขาด">We check it and ask for anything missing</span></li>
       <li><span class="n">3</span><span class="t" data-en="Approved" data-th="อนุมัติ">Approved</span><span class="d" data-en="The request gets the go-ahead" data-th="คำขอได้รับการอนุมัติ">The request gets the go-ahead</span></li>
@@ -67,8 +68,9 @@
     <label class="label" for="dept" data-en="Department" data-th="แผนก">Department</label>
     <select id="dept" name="department" aria-required="true">
       <option value="" selected disabled hidden></option>
-      <option value="R&amp;D">R&amp;D</option><option value="Marketing" data-en="Marketing" data-th="การตลาด">Marketing</option><option value="IB">IB</option><option value="Sales" data-en="Sales" data-th="ฝ่ายขาย">Sales</option>
+      <option value="R&amp;D">R&amp;D</option><option value="Marketing" data-en="Marketing" data-th="การตลาด">Marketing</option><option value="IB">IB</option><option value="Sales" data-en="Sales" data-th="ฝ่ายขาย">Sales</option><option value="Other" data-en="Other" data-th="อื่น ๆ">Other</option>
     </select>
+    <div class="chip-other-field" id="deptOtherField"><input type="text" id="deptOther" name="department_other" aria-label="Your department" data-en-aria="Your department" data-th-aria="ระบุแผนก" placeholder="Your department" data-en-ph="Your department" data-th-ph="ระบุแผนก" aria-required="true"></div>
     <div class="err" id="deptErr" data-en="Please choose one" data-th="กรุณาเลือก 1 ข้อ">Please choose one</div>
   </div>
   <div class="q" data-key="used_by">
@@ -422,6 +424,7 @@
   <div class="stepno" data-en="Step 8 of 8" data-th="ขั้นตอนที่ 8 จาก 8">Step 8 of 8</div>
   <div class="progress"><span style="width:100%"></span></div>
   <h1 class="steptitle" data-en="Check your answers" data-th="ตรวจสอบคำตอบ">Check your answers</h1>
+  <p class="revstatus" id="revStatus" aria-live="polite"></p>
   <div id="review"></div>
   <div class="nav">
     <a class="btn ghost" href="#step7" data-en="Back" data-th="ย้อนกลับ">Back</a>
@@ -453,6 +456,7 @@
       </dl>
     </div>
     <p class="mail" data-en="A confirmation email is on its way to you." data-th="ระบบกำลังส่งอีเมลยืนยันถึงคุณ">A confirmation email is on its way to you.</p>
+    <p class="changehint" id="doneHint" data-en="Need to change something? Reply to your confirmation email while your request is In line. Once it's In progress, a change counts as a new request." data-th="ต้องการแก้ไขคำขอ? ตอบกลับอีเมลยืนยันได้ขณะที่สถานะยังเป็น &quot;รอคิว&quot; เมื่อสถานะเป็น &quot;กำลังดำเนินการ&quot; แล้ว การแก้ไขจะนับเป็นคำขอใหม่">Need to change something? Reply to your confirmation email while your request is In line. Once it's In progress, a change counts as a new request.</p>
     <div class="links"><a href="#status" id="trackLink" data-en="Track status" data-th="ติดตามสถานะ">Track status</a><a href="#step1" data-en="Submit another request" data-th="ส่งคำขอใหม่">Submit another request</a></div>
   </div>
 </section>
@@ -479,6 +483,7 @@
   </table>
   <div class="empty" id="noRows" data-en="No ticket found" data-th="ไม่พบหมายเลขคำขอนี้">No ticket found</div>
   <div class="empty" id="statusMsg"><span id="statusMsgText"></span> <button type="button" class="retry" id="statusRetry" hidden data-en="Retry" data-th="ลองอีกครั้ง">Retry</button></div>
+  <p class="changehint" id="statusHint" data-en="Need to change something? Reply to your confirmation email while your request is In line. Once it's In progress, a change counts as a new request." data-th="ต้องการแก้ไขคำขอ? ตอบกลับอีเมลยืนยันได้ขณะที่สถานะยังเป็น &quot;รอคิว&quot; เมื่อสถานะเป็น &quot;กำลังดำเนินการ&quot; แล้ว การแก้ไขจะนับเป็นคำขอใหม่">Need to change something? Reply to your confirmation email while your request is In line. Once it's In progress, a change counts as a new request.</p>
 </section>
 
 </div>

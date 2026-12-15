@@ -352,3 +352,22 @@
     .rev-head a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
     .retry { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
   }
+
+  /* v2 sketch additions */
+  #deptOtherField { margin-top: 10px; max-width: 100%; }
+  .howline { display: none; }
+  .revstatus { font-size: 14px; margin: -8px 0 4px; }
+  .revstatus.ok { color: #0f766e; }
+  .revstatus.bad { color: #b91c1c; font-weight: 500; }
+  .changehint { color: #6b7280; font-size: 13px; line-height: 1.5; }
+  #doneHint { max-width: 52ch; margin: -8px auto 24px; }
+  #statusHint { margin: 20px 0 0; }
+  @media (max-width: 639px) {
+    .howline { display: block; margin: 0; color: #4b5563; font-size: 14px; line-height: 1.5; }
+    .howline .addlink { margin: 0 0 0 6px; }
+    .how h2, #howList { display: none; }
+    #how.open h2 { display: block; margin-top: 14px; }
+    #how.open #howList { display: grid; }
+    .how { padding-bottom: 24px; }
+    .hero { padding-bottom: 20px; }
+  }
