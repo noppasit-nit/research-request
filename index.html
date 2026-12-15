@@ -242,7 +242,13 @@
       <label class="chip cty"><input class="sr" type="checkbox" name="countries" value="USA"><span data-en="USA" data-th="สหรัฐอเมริกา">USA</span></label>
       <label class="chip cty" data-other><input class="sr" type="checkbox" name="countries" value="Other"><span data-en="Other" data-th="อื่น ๆ">Other</span></label>
     </div>
-    <div class="chip-other-field"><input type="text" placeholder="Other" data-en-ph="Other" data-th-ph="อื่น ๆ"></div>
+    <div class="chip-other-field cp" id="ctyPicker">
+      <div class="cp-box">
+        <input type="text" id="ctySearch" role="combobox" aria-expanded="false" aria-controls="ctyList" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a country" data-en-aria="Type a country" data-th-aria="พิมพ์ชื่อประเทศ" placeholder="Type a country" data-en-ph="Type a country" data-th-ph="พิมพ์ชื่อประเทศ">
+        <ul class="cp-list" id="ctyList" role="listbox" hidden aria-label="Countries" data-en-aria="Countries" data-th-aria="ประเทศ"></ul>
+      </div>
+      <p class="visually-hidden" id="ctyLive" role="status" aria-live="polite"></p>
+    </div>
     <div class="err" id="ctyErr" data-en="Add at least one country" data-th="กรุณาเลือกอย่างน้อย 1 ประเทศ">Add at least one country</div>
     <div class="reveal" data-key="compare_side_by_side">
       <span class="label" id="compareLbl"><span data-en="Compare them side by side?" data-th="ต้องการเปรียบเทียบแต่ละประเทศแบบเคียงข้างกันหรือไม่?">Compare them side by side?</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></span>
@@ -289,7 +295,7 @@
     <span class="label" id="langLbl"><span data-en="Source languages" data-th="ภาษาของแหล่งข้อมูล">Source languages</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></span>
     <p class="hint" data-en="We search in these languages to find more sources" data-th="เราจะค้นหาด้วยภาษาเหล่านี้เพื่อให้ได้แหล่งข้อมูลมากขึ้น">We search in these languages to find more sources</p>
     <div class="chips" id="langChips" data-multi role="group" aria-labelledby="langLbl">
-      <label class="chip"><input class="sr" type="checkbox" name="sources_languages" value="English"><span data-en="English" data-th="อังกฤษ">English</span></label>
+      <label class="chip sel"><input class="sr" type="checkbox" name="sources_languages" value="English" checked><span data-en="English" data-th="อังกฤษ">English</span></label>
       <label class="chip"><input class="sr" type="checkbox" name="sources_languages" value="Thai"><span data-en="Thai" data-th="ไทย">Thai</span></label>
       <label class="chip"><input class="sr" type="checkbox" name="sources_languages" value="Vietnamese"><span data-en="Vietnamese" data-th="เวียดนาม">Vietnamese</span></label>
     </div>
@@ -488,6 +494,7 @@
 
 </div>
 
+<script src="js/countries.js"></script>
 <script src="js/form.js"></script>
 </body>
 </html>

@@ -1,0 +1,87 @@
+// Generates js/countries.js from Unicode CLDR (unicode-org/cldr-json). Usage: node gen-countries.mjs [tag]
+// Needs network (node fetch). Output: ../js/countries.js
+import { writeFileSync } from 'node:fs';
+const TAG = process.argv[2] || '49.0.0';
+const BASE = 'https://raw.githubusercontent.com/unicode-org/cldr-json/' + TAG + '/cldr-json/';
+const get = async p => { const r = await fetch(BASE + p); if (!r.ok) throw new Error(r.status + ' ' + p); return r.json(); };
+const [enT, thT, enL, thL, info, pkg] = await Promise.all([
+  get('cldr-localenames-full/main/en/territories.json'), get('cldr-localenames-full/main/th/territories.json'),
+  get('cldr-localenames-full/main/en/languages.json'), get('cldr-localenames-full/main/th/languages.json'),
+  get('cldr-core/supplemental/territoryInfo.json'), get('cldr-core/package.json')
+]);
+const T_EN = enT.main.en.localeDisplayNames.territories, T_TH = thT.main.th.localeDisplayNames.territories;
+const L_EN = enL.main.en.localeDisplayNames.languages, L_TH = thL.main.th.localeDisplayNames.languages;
+const TI = info.supplemental.territoryInfo;
+const VERSION = pkg.cldrVersion || pkg.version;
+
+/* Not countries: macro-regions (EU, EZ, UN), private/unknown codes (QO, ZZ, XA, XB) and exceptional reservations
+   that are not ISO 3166-1 countries (AC, CP, DG, EA, IC, TA). 3-digit codes (001, 150 ...) are dropped by the 2-letter test. */
+const EXCLUDE = new Set(['EU', 'EZ', 'UN', 'QO', 'ZZ', 'XA', 'XB', 'AC', 'CP', 'DG', 'EA', 'IC', 'TA']);
+/* Manual overrides: none to data. Manual alias additions only (CLDR has no short form for these): */
+const MANUAL_ALIASES = { AE: ['UAE'] };
+const ABBREV_SHORT = new Set(['GB', 'US']);
+const shortChanges = [];
+
+/* Rule-based exclusions (listed in the report as manual overrides):
+   - SKIP: placeholder codes that are not languages (und = Unknown language, zxx, mul).
+   - VARIETY_OF: spoken regional varieties are skipped when their standard language is already picked,
+     so the next ranked language takes the slot (e.g. Switzerland: German + French, not German + Swiss German). */
+const SKIP = new Set(['und', 'zxx', 'mul']);
+const VARIETY_OF = { gsw: 'de', bar: 'de', ars: 'ar', arz: 'ar', nan: 'zh', hak: 'zh', wuu: 'zh', hsn: 'zh', gan: 'zh' };
+const MIN_POP = 1; /* a language that is not official must be spoken by at least this % of the population */
+const overrides = [];
+const baseLang = code => code.split('_')[0];
+const langEn = code => L_EN[code] || L_EN[baseLang(code)] || null;
+const langTh = code => L_TH[code] || L_TH[baseLang(code)] || null;
+
+const langTh_out = {};
+const countries = [];
+const notes = [];
+for (const code of Object.keys(T_EN).filter(k => /^[A-Z]{2}$/.test(k) && !EXCLUDE.has(k)).sort()) {
+  let en = T_EN[code], th = T_TH[code] || en;
+  const aliases = [];
+  /* v4: display the CLDR -alt-short name where it exists, except abbreviations (GB -> UK, US -> US).
+     The long CLDR name moves into the aliases, so searching the long name still works. */
+  const sEn = T_EN[code + '-alt-short'];
+  if (sEn && !ABBREV_SHORT.has(code) && sEn !== en) {
+    const longEn = en, longTh = th;
+    en = sEn;
+    th = T_TH[code + '-alt-short'] || th;
+    shortChanges.push(code + ': ' + longEn + ' / ' + longTh + ' -> ' + en + ' / ' + th);
+    [longEn, longTh].forEach(n => { if (n !== en && n !== th && aliases.indexOf(n) < 0) aliases.push(n); });
+  }
+  for (const name of [sEn, T_TH[code + '-alt-short']]) if (name && name !== en && name !== th && aliases.indexOf(name) < 0) aliases.push(name);
+  (MANUAL_ALIASES[code] || []).forEach(a => aliases.push(a));
+  const lp = (TI[code] && TI[code].languagePopulation) || {};
+  const ranked = Object.keys(lp).map(l => {
+    const o = lp[l];
+    const st = o._officialStatus || '';
+    return { l, off: (st === 'official' || st === 'de_facto_official') ? 1 : 0, pop: parseFloat(o._populationPercent || '0'), st };
+  }).sort((a, b) => (b.off - a.off) || (b.pop - a.pop));
+  const langs = [];
+  const pickedCodes = [];
+  for (const r of ranked) {
+    if (!r.off && r.pop < MIN_POP) continue;
+    if (SKIP.has(baseLang(r.l))) { overrides.push(code + ': skipped ' + r.l); continue; }
+    if (VARIETY_OF[baseLang(r.l)] && pickedCodes.indexOf(VARIETY_OF[baseLang(r.l)]) >= 0) { overrides.push(code + ': skipped ' + langEn(r.l) + ' (variety of ' + langEn(VARIETY_OF[baseLang(r.l)]) + ')'); continue; }
+    const name = langEn(r.l);
+    if (!name || langs.indexOf(name) >= 0) continue; /* script variants (zh_Hant, sr_Latn) collapse to the plain language */
+    langs.push(name);
+    pickedCodes.push(baseLang(r.l));
+    if (!(name in langTh_out)) langTh_out[name] = langTh(r.l) || name;
+    if (langs.length === 2) break;
+  }
+  countries.push([code, en, th, aliases, langs]);
+  notes.push(code + ' ' + en + ' => ' + ranked.slice(0, 4).map(r => r.l + '(' + (r.st || '-') + ',' + r.pop + ')').join(' ') + ' | picked ' + langs.join('+'));
+}
+const out = '/* Countries for the searchable country picker. Generated by tools-v2/gen-countries.mjs; do not edit by hand.\n' +
+  '   Source: Unicode CLDR ' + VERSION + ' (unicode-org/cldr-json, tag ' + TAG + ') - territories.json (en, th), territoryInfo.json, languages.json (en, th).\n' +
+  '   Unicode data is under the Unicode License v3 (https://www.unicode.org/license.txt).\n' +
+  '   Row: [ISO code, English name, Thai name, aliases, up to 2 languages (English names)]. Languages: top 2 by official status, then population share. */\n' +
+  'window.CLDR_COUNTRIES = {\n  version: ' + JSON.stringify(VERSION) + ',\n  countries: [\n' +
+  countries.map(c => '    ' + JSON.stringify(c)).join(',\n') + '\n  ],\n  langTh: ' + JSON.stringify(langTh_out) + '\n};\n';
+writeFileSync(new URL('../js/countries.js', import.meta.url), out);
+writeFileSync(new URL('./cldr/picked-notes.txt', import.meta.url), notes.join('\n') + '\n');
+writeFileSync(new URL('./cldr/overrides.txt', import.meta.url), overrides.join('\n') + '\n');
+writeFileSync(new URL('./cldr/short-changes.txt', import.meta.url), shortChanges.join('\n') + '\n');
+console.log('CLDR', VERSION, 'countries', countries.length, 'bytes', out.length);
