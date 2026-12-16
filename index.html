@@ -79,8 +79,8 @@
     <div class="err" id="deptErr" data-en="Please choose one" data-th="กรุณาเลือก 1 ข้อ">Please choose one</div>
   </div>
   <div class="q" data-key="used_by">
-    <span class="label" id="usedLbl"><span data-en="Who will use the result?" data-th="ใครจะเป็นผู้ใช้ผลวิจัยนี้?">Who will use the result?</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></span>
-    <div class="chips" id="usedChips" data-multi role="group" aria-labelledby="usedLbl">
+    <span class="label" id="usedLbl" data-en="Who will use the result?" data-th="ใครจะเป็นผู้ใช้ผลวิจัยนี้?">Who will use the result?</span>
+    <div class="chips" id="usedChips" data-multi role="group" aria-required="true" aria-labelledby="usedLbl">
       <label class="chip"><input class="sr" type="checkbox" name="used_by" value="Management"><span data-en="Management" data-th="ผู้บริหาร">Management</span></label>
       <label class="chip"><input class="sr" type="checkbox" name="used_by" value="Marketing"><span data-en="Marketing" data-th="การตลาด">Marketing</span></label>
       <label class="chip"><input class="sr" type="checkbox" name="used_by" value="R&amp;D"><span>R&amp;D</span></label>
@@ -89,7 +89,7 @@
       <label class="chip" data-other><input class="sr" type="checkbox" name="used_by" value="Other"><span data-en="Other" data-th="อื่น ๆ">Other</span></label>
     </div>
     <div class="chip-other-field"><input type="text" placeholder="Other" data-en-ph="Other" data-th-ph="อื่น ๆ" aria-label="Other" data-en-aria="Other" data-th-aria="อื่น ๆ"></div>
-    <div class="err" id="usedErr" data-en="Please fill this in" data-th="กรุณากรอกข้อมูลนี้">Please fill this in</div>
+    <div class="err" id="usedErr" data-en="Please choose at least one" data-th="กรุณาเลือกอย่างน้อย 1 ข้อ">Please choose at least one</div>
   </div>
 
   <div class="nav">

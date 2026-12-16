@@ -21,7 +21,9 @@
     critName: { en: 'Please name this criterion', th: 'กรุณาระบุชื่อเกณฑ์' },
     deptOther: { en: 'Please type your department', th: 'กรุณาระบุแผนก' },
     range: { en: 'Enter both dates, with From on or before To', th: 'กรุณาระบุทั้งสองวัน โดยวันเริ่มต้องไม่เกินวันสิ้นสุด' },
-    notPast: { en: 'This date can’t be before today', th: 'วันที่นี้ต้องไม่ก่อนวันนี้' }
+    notPast: { en: 'This date can’t be before today', th: 'วันที่นี้ต้องไม่ก่อนวันนี้' },
+    emailReview: { en: 'Not a valid email', th: 'อีเมลไม่ถูกต้อง' },
+    afterHard: { en: 'Preferred date is after the hard deadline', th: 'วันที่ต้องการอยู่หลังกำหนดส่งที่ช้าที่สุด' }
   };
 
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -786,7 +788,8 @@
         dO.classList.add('invalid'); dO.setAttribute('aria-invalid', 'true'); dO.setAttribute('aria-describedby', 'deptErr');
         document.getElementById('dept').classList.remove('invalid');
       }
-      flagOther('used_by', 'usedErr');
+      if (!document.querySelector('#usedChips input:checked')) bad(document.getElementById('usedChips'), 'usedErr', MSG.chooseAny);
+      else flagOther('used_by', 'usedErr');
     } else if (n === 2) {
       if (!val('topic')) bad(q('topic'), 'topicErr', MSG.fill);
       if (!radioValue('research_type')) bad(document.getElementById('typeCards'), 'typeErr', MSG.choose);
@@ -1602,7 +1605,7 @@
       ['name', 1, function () { return val('name'); }],
       ['work_email', 1, function () { return val('email'); }],
       ['department', 1, deptVal],
-      ['used_by', 0, function () { return chipVals('used_by'); }]
+      ['used_by', 1, function () { return chipVals('used_by'); }]
     ] },
     { step: 2, rows: [
       ['topic', 1, function () { return val('topic'); }],
@@ -1642,36 +1645,53 @@
     ] }
   ];
 
-  function updateRevStatus() {
-    var line = document.getElementById('revStatus');
-    if (!line) return;
-    var n = 0;
+  function reviewCounts() {
+    var miss = 0;
+    var fix = 0;
     REVIEW.forEach(function (g) {
       g.rows.forEach(function (r) {
         var v = r[2]();
         if (v === null) return;
         var empty = Array.isArray(v) ? v.length === 0 : !v;
         var forceMiss = r[0] === 'ranking_criteria' && radioValue('rank_score') === 'yes' && namedCriteria() === 0;
-        if (forceMiss || (r[1] && empty)) n++;
-        else if (r[0] === 'ranking_criteria' && Array.isArray(v) && v.length && (critTotal() !== 100 || unnamedWeight())) n++;
-        else if (r[0] === 'department' && document.getElementById('dept').value === 'Other' && !val('deptOther')) n++;
-        else if (incompleteOther(r[0])) n++;
-        else if (r[0] === 'preferred_date' && document.getElementById('liked').value && document.getElementById('liked').value < todayBangkok()) n++;
-        else if (r[0] === 'hard_deadline' && !empty) {
-          var hard = document.getElementById('hard').value;
-          var liked = document.getElementById('liked').value;
-          if (hard <= todayBangkok() || (liked && liked > hard)) n++;
-        }
+        var liked = document.getElementById('liked').value;
+        var hard = document.getElementById('hard').value;
+        if (forceMiss || (r[1] && empty)) miss++;
+        else if (r[0] === 'ranking_criteria' && Array.isArray(v) && v.length && (critTotal() !== 100 || unnamedWeight())) miss++;
+        else if (r[0] === 'department' && document.getElementById('dept').value === 'Other' && !val('deptOther')) miss++;
+        else if (incompleteOther(r[0])) miss++;
+        else if (r[0] === 'work_email' && !validEmail(val('email'))) fix++;
+        else if (r[0] === 'preferred_date' && liked && liked < todayBangkok()) miss++;
+        else if (r[0] === 'preferred_date' && liked && hard && liked > hard) fix++;
+        else if (r[0] === 'hard_deadline' && !empty && hard <= todayBangkok()) miss++;
       });
     });
-    if (n === 0) {
+    return { miss: miss, fix: fix };
+  }
+  function updateRevStatus() {
+    var line = document.getElementById('revStatus');
+    if (!line) return;
+    var counts = reviewCounts();
+    var miss = counts.miss;
+    var fix = counts.fix;
+    if (miss === 0 && fix === 0) {
       line.className = 'revstatus ok';
       line.dataset.en = 'All required answers are done. Ready to submit.';
       line.dataset.th = 'ตอบคำถามที่จำเป็นครบแล้ว พร้อมส่งคำขอ';
     } else {
       line.className = 'revstatus bad';
-      line.dataset.en = n + ' required ' + (n === 1 ? 'answer' : 'answers') + ' missing. Use Change to fill them in.';
-      line.dataset.th = 'ยังขาดคำตอบที่จำเป็น ' + n + ' ข้อ กด "แก้ไข" เพื่อกรอก';
+      var en = [];
+      var th = [];
+      if (miss) {
+        en.push(miss + ' required ' + (miss === 1 ? 'answer' : 'answers') + ' missing');
+        th.push('ยังขาดคำตอบที่จำเป็น ' + miss + ' ข้อ');
+      }
+      if (fix) {
+        en.push(fix + (fix === 1 ? ' answer needs fixing' : ' answers need fixing'));
+        th.push('มีคำตอบที่ต้องแก้ไข ' + fix + ' ข้อ');
+      }
+      line.dataset.en = en.join('. ') + '. Use Change to fill them in.';
+      line.dataset.th = th.join(' ') + ' กด "แก้ไข" เพื่อกรอก';
     }
     line.textContent = line.dataset[curLang];
   }
@@ -1714,8 +1734,15 @@
           if (r[0] === 'ranking_criteria' && unnamedWeight()) value.appendChild(el('div', 'miss', MSG.critName[curLang]));
         } else value.textContent = v;
         if (incompleteOther(r[0])) value.appendChild(el('div', 'miss', MSG.fill[curLang]));
+        if (r[0] === 'work_email' && v && !validEmail(String(v).trim())) {
+          value.appendChild(el('div', 'miss', MSG.emailReview[curLang]));
+        }
         if (r[0] === 'preferred_date' && document.getElementById('liked').value && document.getElementById('liked').value < todayBangkok()) {
           value.appendChild(el('div', 'miss', MSG.notPast[curLang]));
+        } else if (r[0] === 'preferred_date') {
+          var hardVal = document.getElementById('hard').value;
+          var likedVal = document.getElementById('liked').value;
+          if (likedVal && hardVal && likedVal > hardVal) value.appendChild(el('div', 'miss', MSG.afterHard[curLang]));
         }
         row.appendChild(value);
         sec.appendChild(row);
