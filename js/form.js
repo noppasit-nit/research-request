@@ -19,7 +19,9 @@
     future: { en: 'The hard deadline must be in the future', th: 'กำหนดส่งต้องเป็นวันในอนาคต' },
     question: { en: 'Add at least one question', th: 'กรุณาเพิ่มคำถามอย่างน้อย 1 ข้อ' },
     deptOther: { en: 'Please type your department', th: 'กรุณาระบุแผนก' },
-    emailReview: { en: 'Not a valid email', th: 'อีเมลไม่ถูกต้อง' }
+    emailReview: { en: 'Not a valid email', th: 'อีเมลไม่ถูกต้อง' },
+    rankName: { en: 'Add a name for each weighted criterion', th: 'กรุณาระบุชื่อเกณฑ์สำหรับช่องที่ใส่น้ำหนัก' },
+    rankSum: { en: 'Weights must add up to 100%', th: 'น้ำหนักรวมต้องเท่ากับ 100%' }
   };
 
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -490,7 +492,8 @@
   }
   function draftHasAnswers(d) {
     if (!d) return false;
-    if (d.name || d.email || d.dept || d.dept_other || d.topic || d.objective || d.consumer || d.comp || d.ranking_criteria || d.nums || d.links || d.hard) return true;
+    if (d.name || d.email || d.dept || d.dept_other || d.topic || d.objective || d.consumer || d.comp || d.links || d.hard) return true;
+    if (rankFilled(d.ranking_criteria) || (typeof d.nums === 'string' && String(d.nums).trim())) return true;
     if (d.report_language || d.compare) return true;
     if (String(d.research_type_other || '').trim() || String(d.dept_other || '').trim()) return true;
     function filled(list) {
@@ -596,6 +599,8 @@
       if (countriesMissing()) bad(document.getElementById('countries'), 'ctyErr', MSG.country);
       flagOther('product_category', 'catErr');
       flagOther('cover', 'coverErr');
+      var rankFocus = rankProblem();
+      if (rankFocus && !problem) problem = { focus: rankFocus };
     } else if (n === 3) {
       if (!radioValue('report_language')) bad(document.getElementById('reportCards'), 'reportErr', MSG.choose);
       var hard = document.getElementById('hard').value;
@@ -629,6 +634,209 @@
       location.hash = '#' + id;
     }
     return false;
+  }
+
+  var RANK_MAX = 6;
+  var RANK_PH = [
+    ['e.g. Market growth', 'เช่น การเติบโตของตลาด'],
+    ['e.g. Consumer demand', 'เช่น ความต้องการผู้บริโภค']
+  ];
+  function rankPlaceholder(i) {
+    return RANK_PH[i] || ['Criterion', 'เกณฑ์'];
+  }
+  function cleanWeightStr(v) {
+    var s = String(v == null ? '' : v).replace(/\D/g, '').slice(0, 3);
+    if (s === '') return '';
+    var n = +s;
+    if (n > 100) n = 100;
+    return String(n);
+  }
+  function rankRows() {
+    return document.querySelectorAll('#rankRows .rankrow');
+  }
+  function rankState() {
+    var rows = [];
+    var anyWeight = false;
+    var sum = 0;
+    var badRange = false;
+    var missingName = null;
+    rankRows().forEach(function (row) {
+      var nameEl = row.querySelector('.crit-name');
+      var wEl = row.querySelector('.crit-weight');
+      var name = nameEl ? nameEl.value.trim() : '';
+      var raw = wEl ? String(wEl.value).trim() : '';
+      var hasW = raw !== '';
+      var n = hasW ? parseInt(raw, 10) : NaN;
+      if (hasW) {
+        anyWeight = true;
+        if (isNaN(n) || n < 0 || n > 100) badRange = true;
+        else sum += n;
+      }
+      if (hasW && !name && !missingName) missingName = nameEl;
+      rows.push({ name: nameEl ? nameEl.value : '', weight: raw });
+    });
+    return { rows: rows, anyWeight: anyWeight, sum: sum, badRange: badRange, missingName: missingName };
+  }
+  function updateRankTotal() {
+    var el = document.getElementById('rankTotal');
+    if (!el) return;
+    var s = rankState();
+    var th = curLang === 'th';
+    if (!s.anyWeight) {
+      el.className = 'ranktotal';
+      el.textContent = th ? 'รวม: —' : 'Total: —';
+    } else if (s.sum === 100 && !s.badRange) {
+      el.className = 'ranktotal ok';
+      el.textContent = th ? 'รวม: 100%' : 'Total: 100%';
+    } else {
+      el.className = 'ranktotal bad';
+      el.textContent = th ? ('รวม: ' + s.sum + '% (ต้องรวมเป็น 100%)') : ('Total: ' + s.sum + '% (must be 100%)');
+    }
+  }
+  function rankProblem() {
+    var s = rankState();
+    var err = document.getElementById('rankErr');
+    document.querySelectorAll('#rankRows .crit-name, #rankRows .crit-weight').forEach(function (el) {
+      el.classList.remove('invalid');
+      el.removeAttribute('aria-invalid');
+      if ((el.getAttribute('aria-describedby') || '') === 'rankErr') el.removeAttribute('aria-describedby');
+    });
+    if (!s.missingName && !(s.anyWeight && (s.sum !== 100 || s.badRange))) {
+      if (err) err.classList.remove('show');
+      return null;
+    }
+    var focus = s.missingName;
+    var msg = MSG.rankName;
+    if (!focus) {
+      msg = MSG.rankSum;
+      focus = document.querySelector('#rankRows .crit-weight');
+    }
+    if (err) showErr(err, msg);
+    if (focus) {
+      focus.classList.add('invalid');
+      focus.setAttribute('aria-invalid', 'true');
+      focus.setAttribute('aria-describedby', 'rankErr');
+    }
+    return focus;
+  }
+  function formatRank(list) {
+    var parts = [];
+    (Array.isArray(list) ? list : []).forEach(function (r) {
+      if (!r) return;
+      var name = String(r.name || '').trim();
+      var w = String(r.weight == null ? '' : r.weight).trim();
+      if (!name) return;
+      parts.push(w !== '' ? name + ' (' + w + '%)' : name);
+    });
+    return parts.join(', ');
+  }
+  function rankFilled(v) {
+    if (Array.isArray(v)) {
+      return v.some(function (r) {
+        return r && (String(r.name || '').trim() || String(r.weight == null ? '' : r.weight).trim());
+      });
+    }
+    return typeof v === 'string' && !!v.trim();
+  }
+  function parseRankString(s) {
+    var parts = String(s).split(/,\s+/);
+    var rows = [];
+    var i;
+    for (i = 0; i < parts.length; i++) {
+      var bit = parts[i].trim();
+      if (!bit) continue;
+      var m = /^(.*?)(?:\s*\((\d{1,3})%\))?$/.exec(bit);
+      if (!m || !m[1].trim()) return [{ name: String(s).trim().slice(0, 120), weight: '' }];
+      rows.push({ name: m[1].trim().slice(0, 120), weight: m[2] ? cleanWeightStr(m[2]) : '' });
+    }
+    return rows.length ? rows : [{ name: String(s).trim().slice(0, 120), weight: '' }];
+  }
+  function rankRowsFromDraft(d) {
+    var raw = d && d.ranking_criteria;
+    var rows = [];
+    if (Array.isArray(raw)) {
+      raw.forEach(function (r) {
+        if (!r || typeof r !== 'object') return;
+        rows.push({ name: String(r.name || '').slice(0, 120), weight: cleanWeightStr(r.weight) });
+      });
+    } else if (typeof raw === 'string' && raw.trim()) {
+      rows = parseRankString(raw.trim());
+    } else if (d && typeof d.nums === 'string' && d.nums.trim()) {
+      rows = [{ name: d.nums.trim().slice(0, 120), weight: '' }];
+    }
+    if (rows.length > RANK_MAX) rows = rows.slice(0, RANK_MAX);
+    if (!rows.length) rows = [{ name: '', weight: '' }, { name: '', weight: '' }];
+    return rows;
+  }
+  function rankRowHtml(i) {
+    var ph = rankPlaceholder(i);
+    var now = curLang === 'th' ? ph[1] : ph[0];
+    return '<input class="crit-name" type="text" maxlength="120" data-en-ph="' + ph[0] + '" data-th-ph="' + ph[1] + '" placeholder="' + now + '">' +
+      '<span class="pctunit"><input class="crit-weight" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="%"><span class="pctmark" aria-hidden="true">%</span></span>' +
+      '<button type="button" class="rankx" data-en-aria="Remove criterion" data-th-aria="ลบเกณฑ์">×</button>';
+  }
+  function refreshRankRows() {
+    var box = document.getElementById('rankRows');
+    if (!box) return;
+    var rows = rankRows();
+    var showX = rows.length >= 2;
+    for (var i = 0; i < rows.length; i++) {
+      var name = rows[i].querySelector('.crit-name');
+      var ph = rankPlaceholder(i);
+      if (name) {
+        name.dataset.enPh = ph[0];
+        name.dataset.thPh = ph[1];
+        name.placeholder = curLang === 'th' ? ph[1] : ph[0];
+      }
+      var x = rows[i].querySelector('.rankx');
+      if (x) x.hidden = !showX;
+    }
+    var add = document.getElementById('addRank');
+    if (add) add.style.display = rows.length >= RANK_MAX ? 'none' : '';
+    nameBareInputs();
+    updateRankTotal();
+  }
+  function setRankRows(list) {
+    var box = document.getElementById('rankRows');
+    if (!box) return;
+    var rows = list && list.length ? list.slice(0, RANK_MAX) : [{ name: '', weight: '' }, { name: '', weight: '' }];
+    box.textContent = '';
+    rows.forEach(function (item, i) {
+      var r = document.createElement('div');
+      r.className = 'rankrow';
+      r.innerHTML = rankRowHtml(i);
+      r.querySelector('.crit-name').value = item.name || '';
+      r.querySelector('.crit-weight').value = item.weight == null ? '' : item.weight;
+      box.appendChild(r);
+    });
+    refreshRankRows();
+  }
+  function addRankRow() {
+    var box = document.getElementById('rankRows');
+    if (!box || rankRows().length >= RANK_MAX) return;
+    var r = document.createElement('div');
+    r.className = 'rankrow';
+    r.innerHTML = rankRowHtml(rankRows().length);
+    box.appendChild(r);
+    refreshRankRows();
+    var input = r.querySelector('.crit-name');
+    if (input) { try { input.focus(); } catch (e) {} }
+    if (attempted[2]) validateStep(2, false);
+    persist();
+  }
+  function removeRankRow(row) {
+    if (rankRows().length <= 1) return;
+    var prev = row.previousElementSibling;
+    while (prev && !prev.classList.contains('rankrow')) prev = prev.previousElementSibling;
+    var next = row.nextElementSibling;
+    while (next && !next.classList.contains('rankrow')) next = next.nextElementSibling;
+    row.parentNode.removeChild(row);
+    refreshRankRows();
+    var focusRow = prev || next;
+    var input = focusRow && focusRow.querySelector('.crit-name');
+    if (input) { try { input.focus(); } catch (e) {} }
+    if (attempted[2]) validateStep(2, false);
+    persist();
   }
 
   function rowItems(box) {
@@ -806,7 +1014,7 @@
       cover: checks('cover'),
       cover_other: chipOtherValue('coverChips'),
       comp: document.getElementById('comp').value,
-      ranking_criteria: document.getElementById('ranking').value,
+      ranking_criteria: rankState().rows,
       links: document.getElementById('links').value,
       report_language: radioValue('report_language'),
       hard: document.getElementById('hard').value,
@@ -850,7 +1058,7 @@
     setChipOther('coverChips', d.cover_other);
     requestId = d.request_id || '';
     document.getElementById('comp').value = d.comp || '';
-    document.getElementById('ranking').value = d.ranking_criteria || d.nums || '';
+    setRankRows(rankRowsFromDraft(d));
     document.getElementById('links').value = d.links || '';
     setRadio('report_language', d.report_language || '');
     document.getElementById('hard').value = d.hard || '';
@@ -933,6 +1141,7 @@
     }
     showTab('fj');
     syncCat(false);
+    setRankRows([{ name: '', weight: '' }, { name: '', weight: '' }]);
     refreshRows('qrows');
     var n;
     for (n = 1; n <= 4; n++) {
@@ -987,7 +1196,7 @@
       compare_side_by_side: compareBox().style.display === 'none' ? '' : d.compare === 'yes' ? 'Yes' : d.compare === 'no' ? 'No' : '',
       cover: foldOther(d.cover, d.cover_other),
       competitors: (d.comp || '').trim(),
-      ranking_criteria: (d.ranking_criteria || '').trim(),
+      ranking_criteria: formatRank(d.ranking_criteria),
       useful_data: (d.links || '').trim(),
       format: 'PowerPoint',
       length: '~10 slides (research content)',
@@ -1174,7 +1383,7 @@
       ['target_consumer', 0, function () { return val('consumer'); }],
       ['cover', 0, function () { return chipVals('cover'); }],
       ['competitors', 0, function () { return val('comp'); }],
-      ['ranking_criteria', 0, function () { return val('ranking'); }],
+      ['ranking_criteria', 0, function () { return formatRank(rankState().rows); }],
       ['useful_data', 0, function () { return val('links'); }]
     ] },
     { step: 3, rows: [
@@ -1465,7 +1674,7 @@
     document.querySelectorAll('[data-en-aria]').forEach(function (node) {
       var text = curLang === 'th' ? node.dataset.thAria : node.dataset.enAria;
       node.setAttribute('aria-label', text);
-      if (node.classList.contains('rowx')) node.title = text;
+      if (node.classList.contains('rowx') || node.classList.contains('rankx')) node.title = text;
     });
     document.querySelectorAll('.pcard').forEach(function (c) {
       var img = c.querySelector('img');
@@ -1474,6 +1683,7 @@
     });
     if (cpList() && !cpList().hidden) cpRender();
     renderStatus();
+    updateRankTotal();
     buildReview();
     buildDone();
     dirty = true;
@@ -1573,6 +1783,17 @@
     document.querySelectorAll('#qrows .row input[type="text"]').forEach(function (el, i) {
       label(el, 'Research question ' + (i + 1), 'คำถามวิจัยข้อ ' + (i + 1));
     });
+    document.querySelectorAll('#rankRows .rankrow').forEach(function (row, i) {
+      label(row.querySelector('.crit-name'), 'Criterion ' + (i + 1), 'เกณฑ์ที่ ' + (i + 1));
+      label(row.querySelector('.crit-weight'), 'Weight ' + (i + 1), 'น้ำหนักที่ ' + (i + 1));
+      var x = row.querySelector('.rankx');
+      if (!x) return;
+      x.dataset.enAria = 'Remove criterion';
+      x.dataset.thAria = 'ลบเกณฑ์';
+      var t = curLang === 'th' ? 'ลบเกณฑ์' : 'Remove criterion';
+      x.setAttribute('aria-label', t);
+      x.title = t;
+    });
   }
   function countNode(el) {
     if (!el || el.name === 'website' || el.classList.contains('weight')) return null;
@@ -1591,7 +1812,7 @@
     else el.insertAdjacentElement('afterend', node);
   }
   function textLimit(el) {
-    if (!el || el.name === 'website' || el.classList.contains('weight')) return 0;
+    if (!el || el.name === 'website' || el.classList.contains('weight') || el.classList.contains('crit-name') || el.classList.contains('crit-weight')) return 0;
     if (el.tagName === 'TEXTAREA') return 3000;
     if (el.type === 'text') return 300;
     return 0;
@@ -1644,6 +1865,11 @@
       var t = e.target;
       if (!t || !t.classList) return;
       dirty = true;
+      if (t.classList.contains('crit-weight')) {
+        var cleaned = cleanWeightStr(t.value);
+        if (t.value !== cleaned) t.value = cleaned;
+      }
+      if (t.closest && t.closest('#rankRows')) updateRankTotal();
       if (t.tagName === 'TEXTAREA' || t.type === 'text') refreshCount(t);
       var n = stepNum(t);
       if (n && attempted[n]) validateStep(n, false);
@@ -1700,6 +1926,13 @@
         addTextRow(btn.dataset.add, max, btn);
         persist();
       });
+    });
+    document.getElementById('addRank').addEventListener('click', addRankRow);
+    document.getElementById('rankRows').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.rankx');
+      if (!b) return;
+      var row = b.closest('.rankrow');
+      if (row) removeRankRow(row);
     });
     document.getElementById('qrows').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.rowx');
@@ -1775,6 +2008,7 @@
       location.hash = '#' + saved.step;
     }
     refreshRows('qrows');
+    refreshRankRows();
     suppress = false;
     nameBareInputs();
     wireLimits(document);

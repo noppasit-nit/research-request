@@ -46,11 +46,52 @@
     color: #6b7280; font-size: 13px; font-weight: 500; line-height: 1.4;
   }
   .optbreak + .q { border-top: 0; padding-top: 14px; }
+
+  /* ranking criteria callout */
+  .rankbox {
+    background: #f4fbfa; border: 1px solid #c5e0dc; border-radius: 10px; padding: 16px 14px 12px;
+  }
+  .rankbox .label { margin-bottom: 6px; }
+  .rankbox .hint { margin: 0 0 12px; }
+  .rankrows { display: flex; flex-direction: column; gap: 8px; }
+  .rankrow {
+    display: grid; grid-template-columns: minmax(0, 1fr) 88px 44px; gap: 8px; align-items: center;
+  }
+  .rankrow .crit-name { background: #fff; min-width: 0; }
+  .pctunit {
+    display: flex; align-items: center; min-width: 0; background: #fff;
+    border: 1px solid #d1d5db; border-radius: 8px; padding-right: 8px;
+  }
+  .pctunit:focus-within { border-color: #0f766e; }
+  .pctunit input.crit-weight {
+    width: 0; min-width: 0; flex: 1 1 0; border: 0; border-radius: 0; background: transparent;
+    text-align: right; padding: 10px 2px 10px 8px; box-shadow: none;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .pctunit input.crit-weight::-webkit-outer-spin-button,
+  .pctunit input.crit-weight::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .pctunit input.crit-weight:focus { border: 0; outline: none; }
+  .pctunit input.crit-weight.invalid { border-color: transparent; }
+  .pctunit .pctmark { flex: none; color: #6b7280; font-size: 14px; }
+  .pctunit:has(input.invalid) { border-color: #b91c1c; }
+  .rankx {
+    width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 8px;
+    background: transparent; color: #6b7280; font: inherit; font-size: 22px; line-height: 1;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .rankx:hover, .rankx:focus-visible { color: #374151; background: #fff; }
+  .rankx[hidden] { display: none; }
+  .rankfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  .rankfoot .addlink { margin-top: 0; flex: none; }
+  .ranktotal { margin: 0; min-width: 0; text-align: right; font-size: 13px; font-weight: 500; color: #9ca3af; }
+  .ranktotal.ok { color: #0f766e; }
+  .ranktotal.bad { color: #b91c1c; }
+  .rankbox .err { margin-top: 8px; }
   .label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 10px; }
   .label .opt { font-weight: 400; color: #6b7280; }
   .hint { color: #6b7280; font-size: 13px; margin: -4px 0 10px; }
   .hint.below { margin: 6px 0 0; }
-  input[type=text], input[type=email], input[type=date], input[type=search], textarea, select {
+  input[type=text], input[type=email], input[type=date], input[type=search], input[type=number], textarea, select {
     width: 100%; font: inherit; color: #1f2937; background: #fff;
     border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; outline: none;
   }
