@@ -17,12 +17,9 @@
     email: { en: 'Enter a valid email address', th: 'กรุณากรอกอีเมลให้ถูกต้อง' },
     date: { en: 'Please choose a date', th: 'กรุณาเลือกวันที่' },
     future: { en: 'The hard deadline must be in the future', th: 'กำหนดส่งต้องเป็นวันในอนาคต' },
-    beforeHard: { en: 'This date must be on or before the hard deadline', th: 'วันที่นี้ต้องไม่เกินกำหนดส่งที่ช้าที่สุด' },
     question: { en: 'Add at least one question', th: 'กรุณาเพิ่มคำถามอย่างน้อย 1 ข้อ' },
     deptOther: { en: 'Please type your department', th: 'กรุณาระบุแผนก' },
-    notPast: { en: 'This date can’t be before today', th: 'วันที่นี้ต้องไม่ก่อนวันนี้' },
-    emailReview: { en: 'Not a valid email', th: 'อีเมลไม่ถูกต้อง' },
-    afterHard: { en: 'Preferred date is after the hard deadline', th: 'วันที่ต้องการอยู่หลังกำหนดส่งที่ช้าที่สุด' }
+    emailReview: { en: 'Not a valid email', th: 'อีเมลไม่ถูกต้อง' }
   };
 
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -493,16 +490,16 @@
   }
   function draftHasAnswers(d) {
     if (!d) return false;
-    if (d.name || d.email || d.dept || d.dept_other || d.topic || d.objective || d.consumer || d.comp || d.nums || d.links || d.liked || d.hard) return true;
+    if (d.name || d.email || d.dept || d.dept_other || d.topic || d.objective || d.consumer || d.comp || d.ranking_criteria || d.nums || d.links || d.hard) return true;
     if (d.report_language || d.compare) return true;
-    if (String(d.research_type_other || '').trim() || String(d.purpose_other || '').trim() || String(d.dept_other || '').trim()) return true;
+    if (String(d.research_type_other || '').trim() || String(d.dept_other || '').trim()) return true;
     function filled(list) {
       return asList(list).some(function (x) {
         if (x && typeof x === 'object') return !!(x.c || String(x.t || '').trim());
         return !!String(x || '').trim();
       });
     }
-    if (filled(d.questions) || filled(d.used_by) || filled(d.research_type) || filled(d.purpose) || filled(d.product) || filled(d.product_category) || filled(d.countries) || filled(d.cover) || filled(d.countries_extra)) return true;
+    if (filled(d.questions) || filled(d.used_by) || filled(d.research_type) || filled(d.product) || filled(d.product_category) || filled(d.countries) || filled(d.cover) || filled(d.countries_extra)) return true;
     return false;
   }
 
@@ -592,21 +589,16 @@
       if (!val('topic')) bad(q('topic'), 'topicErr', MSG.fill);
       if (!checks('research_type').length) bad(document.getElementById('typeCards'), 'typeErr', MSG.chooseAny);
       else flagOther('research_type', 'typeErr');
-      flagOther('purpose', 'purposeErr');
       if (!val('objective')) bad(q('objective'), 'objectiveErr', MSG.fill);
       var anyQ = false;
       document.querySelectorAll('#qrows input').forEach(function (i) { if (i.value.trim()) anyQ = true; });
       if (!anyQ) bad(document.getElementById('qrows'), 'questionsErr', MSG.question);
       if (countriesMissing()) bad(document.getElementById('countries'), 'ctyErr', MSG.country);
       flagOther('product_category', 'catErr');
-      if (!document.querySelector('#coverChips input:checked')) bad(document.getElementById('coverChips'), 'coverErr', MSG.chooseAny);
-      else flagOther('cover', 'coverErr');
+      flagOther('cover', 'coverErr');
     } else if (n === 3) {
       if (!radioValue('report_language')) bad(document.getElementById('reportCards'), 'reportErr', MSG.choose);
-      var liked = document.getElementById('liked').value;
       var hard = document.getElementById('hard').value;
-      if (liked && liked < todayBangkok()) bad(q('preferred_date'), 'likedErr', MSG.notPast);
-      else if (liked && hard && liked > hard) bad(q('preferred_date'), 'likedErr', MSG.beforeHard);
       if (!hard) bad(q('hard_deadline'), 'hardErr', MSG.date);
       else if (hard <= todayBangkok()) bad(q('hard_deadline'), 'hardErr', MSG.future);
     }
@@ -683,7 +675,7 @@
     nameBareInputs();
     if (boxId === 'qrows') {
       var addQ = document.querySelector('[data-add="qrows"]');
-      if (addQ) addQ.style.display = rows.length >= 3 ? 'none' : '';
+      if (addQ) addQ.style.display = rows.length >= 5 ? 'none' : '';
     }
     persist();
   }
@@ -797,8 +789,6 @@
       topic: document.getElementById('topic').value,
       research_type: checks('research_type'),
       research_type_other: cardOtherValue('research_type', 'Something else'),
-      purpose: checks('purpose'),
-      purpose_other: chipOtherValue('purposeChips'),
       objective: document.getElementById('objective').value,
       questions: (function () {
         var out = [];
@@ -816,10 +806,9 @@
       cover: checks('cover'),
       cover_other: chipOtherValue('coverChips'),
       comp: document.getElementById('comp').value,
-      nums: document.getElementById('nums').value,
+      ranking_criteria: document.getElementById('ranking').value,
       links: document.getElementById('links').value,
       report_language: radioValue('report_language'),
-      liked: document.getElementById('liked').value,
       hard: document.getElementById('hard').value,
       request_id: requestId,
       website: (document.querySelector('input[name="website"]') || { value: '' }).value
@@ -837,11 +826,9 @@
     document.getElementById('topic').value = d.topic || '';
     setChecks('research_type', d.research_type);
     setCardOther('research_type', 'Something else', d.research_type_other);
-    setChecks('purpose', d.purpose);
-    setChipOther('purposeChips', d.purpose_other);
     document.getElementById('objective').value = d.objective || '';
-    setSimpleRows('qrows', d.questions, 2, 3, document.querySelector('[data-add="qrows"]'), function () {
-      addTextRow('qrows', 3, document.querySelector('[data-add="qrows"]'));
+    setSimpleRows('qrows', d.questions, 2, 5, document.querySelector('[data-add="qrows"]'), function () {
+      addTextRow('qrows', 5, document.querySelector('[data-add="qrows"]'));
     });
     setChecks('product', d.product);
     showTab(d.product_tab);
@@ -863,10 +850,9 @@
     setChipOther('coverChips', d.cover_other);
     requestId = d.request_id || '';
     document.getElementById('comp').value = d.comp || '';
-    document.getElementById('nums').value = d.nums || '';
+    document.getElementById('ranking').value = d.ranking_criteria || d.nums || '';
     document.getElementById('links').value = d.links || '';
     setRadio('report_language', d.report_language || '');
-    document.getElementById('liked').value = d.liked || '';
     document.getElementById('hard').value = d.hard || '';
   }
 
@@ -984,7 +970,6 @@
       used_by: foldOther(d.used_by, d.used_by_other),
       topic: (d.topic || '').trim(),
       research_type: foldOther(d.research_type, d.research_type_other),
-      purpose: foldOther(d.purpose, d.purpose_other),
       objective: (d.objective || '').trim(),
       questions: nonEmpty(d.questions),
       product: d.product || [],
@@ -1002,12 +987,11 @@
       compare_side_by_side: compareBox().style.display === 'none' ? '' : d.compare === 'yes' ? 'Yes' : d.compare === 'no' ? 'No' : '',
       cover: foldOther(d.cover, d.cover_other),
       competitors: (d.comp || '').trim(),
-      numbers_needed: (d.nums || '').trim(),
+      ranking_criteria: (d.ranking_criteria || '').trim(),
       useful_data: (d.links || '').trim(),
       format: 'PowerPoint',
       length: '~10 slides (research content)',
       report_language: d.report_language || '',
-      preferred_date: d.liked || '',
       hard_deadline: d.hard || '',
       form_language: curLang === 'th' ? 'th' : 'en',
       website: d.website || '',
@@ -1181,7 +1165,6 @@
     { step: 2, rows: [
       ['topic', 1, function () { return val('topic'); }],
       ['research_type', 1, function () { return multiCardVal('research_type'); }],
-      ['purpose', 0, function () { return chipVals('purpose'); }],
       ['objective', 1, function () { return val('objective'); }],
       ['questions', 1, function () { return listVals('#qrows input'); }],
       ['countries', 1, countriesVal],
@@ -1189,14 +1172,13 @@
       ['product', 0, productVal],
       ['product_category', 0, function () { return document.getElementById('catQ').style.display === 'none' ? null : chipVals('product_category'); }],
       ['target_consumer', 0, function () { return val('consumer'); }],
-      ['cover', 1, function () { return chipVals('cover'); }],
+      ['cover', 0, function () { return chipVals('cover'); }],
       ['competitors', 0, function () { return val('comp'); }],
-      ['numbers_needed', 0, function () { return val('nums'); }],
+      ['ranking_criteria', 0, function () { return val('ranking'); }],
       ['useful_data', 0, function () { return val('links'); }]
     ] },
     { step: 3, rows: [
       ['report_language', 1, function () { return cardVal('report_language'); }],
-      ['preferred_date', 0, function () { return fmtIso(val('liked')); }],
       ['hard_deadline', 1, function () { return fmtIso(val('hard')); }]
     ] }
   ];
@@ -1209,14 +1191,11 @@
         var v = r[2]();
         if (v === null) return;
         var empty = Array.isArray(v) ? v.length === 0 : !v;
-        var liked = document.getElementById('liked').value;
         var hard = document.getElementById('hard').value;
         if (r[1] && empty) miss++;
         else if (r[0] === 'department' && document.getElementById('dept').value === 'Other' && !val('deptOther')) miss++;
         else if (incompleteOther(r[0])) miss++;
         else if (r[0] === 'work_email' && !validEmail(val('email'))) fix++;
-        else if (r[0] === 'preferred_date' && liked && liked < todayBangkok()) miss++;
-        else if (r[0] === 'preferred_date' && liked && hard && liked > hard) fix++;
         else if (r[0] === 'hard_deadline' && !empty && hard <= todayBangkok()) miss++;
       });
     });
@@ -1282,13 +1261,6 @@
         if (incompleteOther(r[0])) value.appendChild(el('div', 'miss', MSG.fill[curLang]));
         if (r[0] === 'work_email' && v && !validEmail(String(v).trim())) {
           value.appendChild(el('div', 'miss', MSG.emailReview[curLang]));
-        }
-        if (r[0] === 'preferred_date' && document.getElementById('liked').value && document.getElementById('liked').value < todayBangkok()) {
-          value.appendChild(el('div', 'miss', MSG.notPast[curLang]));
-        } else if (r[0] === 'preferred_date') {
-          var hardVal = document.getElementById('hard').value;
-          var likedVal = document.getElementById('liked').value;
-          if (likedVal && hardVal && likedVal > hardVal) value.appendChild(el('div', 'miss', MSG.afterHard[curLang]));
         }
         row.appendChild(value);
         sec.appendChild(row);
