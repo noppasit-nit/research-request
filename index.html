@@ -256,27 +256,26 @@
     <textarea id="comp" name="competitors" rows="2" placeholder="e.g. Tipco, Unif, Malee; or 3 Vietnam distributors" data-en-ph="e.g. Tipco, Unif, Malee; or 3 Vietnam distributors" data-th-ph="เช่น Tipco, Unif, Malee หรือตัวแทนจำหน่าย 3 รายในเวียดนาม"></textarea>
   </div>
   <div class="q" data-key="ranking_criteria">
-    <div class="rankbox">
-      <span class="label" id="rankLbl"><span data-en="Ranking criteria and weights" data-th="เกณฑ์การให้คะแนนและน้ำหนัก">Ranking criteria and weights</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></span>
-      <p class="hint" id="rankHint" data-en="For ranking or comparison requests: list your criteria and weights below, or leave blank to let AI decide. We use free public sources only — if a metric isn't public, we'll note it rather than guess." data-th="สำหรับงานจัดอันดับหรือเปรียบเทียบ: ระบุเกณฑ์และน้ำหนักด้านล่าง หรือเว้นว่างไว้เพื่อให้ AI ช่วยกำหนด เราใช้แหล่งข้อมูลสาธารณะที่เข้าถึงได้ฟรีเท่านั้น หากไม่มีตัวเลขสาธารณะจะระบุว่าไม่มีข้อมูลแทนการคาดเดา">For ranking or comparison requests: list your criteria and weights below, or leave blank to let AI decide. We use free public sources only — if a metric isn't public, we'll note it rather than guess.</p>
-      <div class="rankrows" id="rankRows" role="group" aria-labelledby="rankLbl" aria-describedby="rankHint">
-        <div class="rankrow">
-          <input class="crit-name" type="text" maxlength="120" data-en-ph="e.g. Market growth" data-th-ph="เช่น การเติบโตของตลาด" placeholder="e.g. Market growth" aria-label="Criterion 1">
-          <span class="pctunit"><input class="crit-weight" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="%" aria-label="Weight 1"><span class="pctmark" aria-hidden="true">%</span></span>
-          <button type="button" class="rankx" data-en-aria="Remove criterion" data-th-aria="ลบเกณฑ์" aria-label="Remove criterion">×</button>
-        </div>
-        <div class="rankrow">
-          <input class="crit-name" type="text" maxlength="120" data-en-ph="e.g. Consumer demand" data-th-ph="เช่น ความต้องการผู้บริโภค" placeholder="e.g. Consumer demand" aria-label="Criterion 2">
-          <span class="pctunit"><input class="crit-weight" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="%" aria-label="Weight 2"><span class="pctmark" aria-hidden="true">%</span></span>
-          <button type="button" class="rankx" data-en-aria="Remove criterion" data-th-aria="ลบเกณฑ์" aria-label="Remove criterion">×</button>
-        </div>
+    <span class="label" id="rankLbl"><span data-en="Ranking criteria and weights" data-th="เกณฑ์การให้คะแนนและน้ำหนัก">Ranking criteria and weights</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></span>
+    <p class="hint" id="rankHint"><strong data-en="Ranking or comparison request?" data-th="เป็นงานจัดอันดับหรือเปรียบเทียบหรือไม่?">Ranking or comparison request?</strong> <span data-en="Add your criteria and weights below, or leave blank to let AI decide." data-th="ระบุเกณฑ์และน้ำหนักด้านล่าง หรือเว้นว่างไว้เพื่อให้ AI ช่วยกำหนด">Add your criteria and weights below, or leave blank to let AI decide.</span></p>
+    <p class="hint" id="rankNote" data-en="We use free public sources only — if a metric isn't public, we'll note it rather than guess." data-th="เราใช้แหล่งข้อมูลสาธารณะที่เข้าถึงได้ฟรีเท่านั้น หากไม่มีตัวเลขสาธารณะจะระบุว่าไม่มีข้อมูลแทนการคาดเดา">We use free public sources only — if a metric isn't public, we'll note it rather than guess.</p>
+    <div class="rankrows" id="rankRows" role="group" aria-labelledby="rankLbl" aria-describedby="rankHint rankNote">
+      <div class="rankrow">
+        <input class="crit-name" type="text" maxlength="120" data-en-ph="e.g. Market growth" data-th-ph="เช่น การเติบโตของตลาด" placeholder="e.g. Market growth" aria-label="Criterion 1">
+        <span class="pctunit"><input class="crit-weight" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="40" aria-label="Weight 1"><span class="pctmark" aria-hidden="true">%</span></span>
+        <button type="button" class="rankx" data-en-aria="Remove criterion" data-th-aria="ลบเกณฑ์" aria-label="Remove criterion">×</button>
       </div>
-      <div class="rankfoot">
-        <button type="button" class="addlink" id="addRank" data-en="+ Add criterion" data-th="+ เพิ่มเกณฑ์">+ Add criterion</button>
-        <p class="ranktotal" id="rankTotal" aria-live="polite">Total: —</p>
+      <div class="rankrow">
+        <input class="crit-name" type="text" maxlength="120" data-en-ph="e.g. Consumer demand" data-th-ph="เช่น ความต้องการผู้บริโภค" placeholder="e.g. Consumer demand" aria-label="Criterion 2">
+        <span class="pctunit"><input class="crit-weight" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="30" aria-label="Weight 2"><span class="pctmark" aria-hidden="true">%</span></span>
+        <button type="button" class="rankx" data-en-aria="Remove criterion" data-th-aria="ลบเกณฑ์" aria-label="Remove criterion">×</button>
       </div>
-      <div class="err" id="rankErr" data-en="Add a name for each weighted criterion" data-th="กรุณาระบุชื่อเกณฑ์สำหรับช่องที่ใส่น้ำหนัก">Add a name for each weighted criterion</div>
     </div>
+    <div class="rankfoot">
+      <button type="button" class="addlink" id="addRank" data-en="+ Add criterion" data-th="+ เพิ่มเกณฑ์">+ Add criterion</button>
+      <p class="ranktotal" id="rankTotal" aria-live="polite">Total: —</p>
+    </div>
+    <div class="err" id="rankErr" data-en="Add a name for each weighted criterion" data-th="กรุณาระบุชื่อเกณฑ์สำหรับช่องที่ใส่น้ำหนัก">Add a name for each weighted criterion</div>
   </div>
   <div class="q" data-key="useful_data">
     <label class="label" for="links"><span data-en="Background notes or useful links" data-th="ข้อมูลเบื้องหลังหรือลิงก์ที่เป็นประโยชน์">Background notes or useful links</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></label>

@@ -47,15 +47,14 @@
   }
   .optbreak + .q { border-top: 0; padding-top: 14px; }
 
-  /* ranking criteria callout */
-  .rankbox {
-    background: #f4fbfa; border: 1px solid #c5e0dc; border-radius: 10px; padding: 16px 14px 12px;
-  }
-  .rankbox .label { margin-bottom: 6px; }
-  .rankbox .hint { margin: 0 0 12px; }
+  /* ranking criteria rows */
+  [data-key="ranking_criteria"] .hint + .hint { margin-top: 0; }
   .rankrows { display: flex; flex-direction: column; gap: 8px; }
   .rankrow {
     display: grid; grid-template-columns: minmax(0, 1fr) 88px 44px; gap: 8px; align-items: center;
+  }
+  @media (max-width: 599px) {
+    .rankrow { grid-template-columns: minmax(0, 1fr) 78px 44px; gap: 6px; }
   }
   .rankrow .crit-name { background: #fff; min-width: 0; }
   .pctunit {
@@ -86,7 +85,6 @@
   .ranktotal { margin: 0; min-width: 0; text-align: right; font-size: 13px; font-weight: 500; color: #9ca3af; }
   .ranktotal.ok { color: #0f766e; }
   .ranktotal.bad { color: #b91c1c; }
-  .rankbox .err { margin-top: 8px; }
   .label { display: block; font-weight: 600; font-size: 15px; margin: 0 0 10px; }
   .label .opt { font-weight: 400; color: #6b7280; }
   .hint { color: #6b7280; font-size: 13px; margin: -4px 0 10px; }

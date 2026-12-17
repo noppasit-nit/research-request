@@ -644,6 +644,11 @@
   function rankPlaceholder(i) {
     return RANK_PH[i] || ['Criterion', 'เกณฑ์'];
   }
+  function rankWeightPh(i) {
+    if (i === 0) return '40';
+    if (i === 1) return '30';
+    return '0';
+  }
   function cleanWeightStr(v) {
     var s = String(v == null ? '' : v).replace(/\D/g, '').slice(0, 3);
     if (s === '') return '';
@@ -772,7 +777,7 @@
     var ph = rankPlaceholder(i);
     var now = curLang === 'th' ? ph[1] : ph[0];
     return '<input class="crit-name" type="text" maxlength="120" data-en-ph="' + ph[0] + '" data-th-ph="' + ph[1] + '" placeholder="' + now + '">' +
-      '<span class="pctunit"><input class="crit-weight" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="%"><span class="pctmark" aria-hidden="true">%</span></span>' +
+      '<span class="pctunit"><input class="crit-weight" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="' + rankWeightPh(i) + '"><span class="pctmark" aria-hidden="true">%</span></span>' +
       '<button type="button" class="rankx" data-en-aria="Remove criterion" data-th-aria="ลบเกณฑ์">×</button>';
   }
   function refreshRankRows() {
@@ -788,6 +793,8 @@
         name.dataset.thPh = ph[1];
         name.placeholder = curLang === 'th' ? ph[1] : ph[0];
       }
+      var weight = rows[i].querySelector('.crit-weight');
+      if (weight) weight.placeholder = rankWeightPh(i);
       var x = rows[i].querySelector('.rankx');
       if (x) x.hidden = !showX;
     }
