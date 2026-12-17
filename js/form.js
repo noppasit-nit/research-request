@@ -3,9 +3,11 @@
   'use strict';
 
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwnpILCDo8-P3nRT8WPioyXnZK76BrFCCQH3gaWwCpAvIFs0drzrjP1tbn32sV9l1gDZg/exec';
-  var DRAFT_KEY = 'maleeResearchDraft';
+  /* v3 is the 4-step form. v2 drafts (8 steps, different fields) are left unread. */
+  var DRAFT_KEY = 'maleeResearchDraftV3';
+  var DRAFT_LEGACY = 'maleeResearchDraft';
   var RECEIPT_KEY = 'maleeResearchReceipt';
-  var SCREENS = ['step1', 'step2', 'step3', 'step4', 'step5', 'step6', 'step7', 'step8', 'done', 'status'];
+  var SCREENS = ['step1', 'step2', 'step3', 'step4', 'done', 'status'];
 
   var MSG = {
     fill: { en: 'Please fill this in', th: 'กรุณากรอกข้อมูลนี้' },
@@ -17,10 +19,7 @@
     future: { en: 'The hard deadline must be in the future', th: 'กำหนดส่งต้องเป็นวันในอนาคต' },
     beforeHard: { en: 'This date must be on or before the hard deadline', th: 'วันที่นี้ต้องไม่เกินกำหนดส่งที่ช้าที่สุด' },
     question: { en: 'Add at least one question', th: 'กรุณาเพิ่มคำถามอย่างน้อย 1 ข้อ' },
-    criterion: { en: 'Add at least one criterion', th: 'กรุณาเพิ่มเกณฑ์อย่างน้อย 1 ข้อ' },
-    critName: { en: 'Please name this criterion', th: 'กรุณาระบุชื่อเกณฑ์' },
     deptOther: { en: 'Please type your department', th: 'กรุณาระบุแผนก' },
-    range: { en: 'Enter both dates, with From on or before To', th: 'กรุณาระบุทั้งสองวัน โดยวันเริ่มต้องไม่เกินวันสิ้นสุด' },
     notPast: { en: 'This date can’t be before today', th: 'วันที่นี้ต้องไม่ก่อนวันนี้' },
     emailReview: { en: 'Not a valid email', th: 'อีเมลไม่ถูกต้อง' },
     afterHard: { en: 'Preferred date is after the hard deadline', th: 'วันที่ต้องการอยู่หลังกำหนดส่งที่ช้าที่สุด' }
@@ -53,7 +52,6 @@
   var statusLoaded = false;
   var statusToken = 0;
   var requestId = '';
-  var weightBad = false;
   var draftNoteOn = false;
   var routedStep = '';
   var DRAFT_MS = 7 * 24 * 60 * 60 * 1000;
@@ -124,20 +122,6 @@
     var f = chips.nextElementSibling;
     if (f && f.classList.contains('chip-other-field')) f.classList.toggle('show', any);
   }
-  function syncRecency() {
-    var custom = false;
-    document.querySelectorAll('input[name="recency"]').forEach(function (i) {
-      if (i.checked && i.value === 'Custom') custom = true;
-    });
-    document.getElementById('customDates').style.display = custom ? 'flex' : 'none';
-  }
-  function syncRank() {
-    var yes = radioValue('rank_score') === 'yes';
-    var reveal = document.getElementById('rankReveal');
-    reveal.style.display = yes ? '' : 'none';
-    if (yes) reveal.setAttribute('aria-required', 'true');
-    else reveal.removeAttribute('aria-required');
-  }
   function syncProduct(t) {
     if (t && t.name === 'product') {
       if (t.value === 'Not a specific product' && t.checked) {
@@ -158,7 +142,7 @@
     syncCat(true);
   }
   function syncCat(clearIfHidden) {
-    var any = document.querySelector('#step3 [data-multi-cards] input:checked');
+    var any = document.querySelector('[data-multi-cards] input:checked');
     var box = document.getElementById('catQ');
     box.style.display = any ? '' : 'none';
     if (!any && clearIfHidden) {
@@ -178,24 +162,7 @@
     document.getElementById('deptOtherField').classList.toggle('show', other);
   }
 
-  /* step 4: countries -> compare question and source languages */
-  var COUNTRY_LANGS = {
-    'Thailand': ['Thai'], 'Vietnam': ['Vietnamese'], 'Philippines': ['Filipino'],
-    'Indonesia': ['Indonesian'], 'Malaysia': ['Malay'], 'Singapore': ['English'],
-    'Myanmar': ['Burmese'], 'Cambodia': ['Khmer'], 'Laos': ['Lao'], 'China': ['Chinese'],
-    'Japan': ['Japanese'], 'South Korea': ['Korean'], 'Middle East': ['Arabic'], 'USA': ['English']
-  };
-  var LANG_LABELS = {
-    'English': ['English', 'อังกฤษ'], 'Thai': ['Thai', 'ไทย'], 'Vietnamese': ['Vietnamese', 'เวียดนาม'],
-    'Filipino': ['Filipino', 'ฟิลิปีโน'], 'Indonesian': ['Indonesian', 'อินโดนีเซีย'], 'Malay': ['Malay', 'มลายู'],
-    'Chinese': ['Chinese', 'จีน'], 'Burmese': ['Burmese', 'พม่า'], 'Khmer': ['Khmer', 'เขมร'],
-    'Lao': ['Lao', 'ลาว'], 'Japanese': ['Japanese', 'ญี่ปุ่น'], 'Korean': ['Korean', 'เกาหลี'], 'Arabic': ['Arabic', 'อาหรับ']
-  };
-  var BASE_LANGS = ['English', 'Thai', 'Vietnamese'];
-  var langAuto = {};     /* language -> true if it is ticked only because a country added it */
-  var langCountry = {};  /* language -> true if its chip was added by a country (not a base chip) */
-  var langOffered = {};  /* language -> true if it was shown as an unticked 'offered' second language */
-
+  /* two or more countries reveal the side-by-side question */
   function countryCount() {
     var n = extras.length;
     document.querySelectorAll('#countries input[name="countries"]').forEach(function (i) {
@@ -214,106 +181,6 @@
         syncChoice(c);
       });
     }
-  }
-  function langInput(lang) {
-    var found = null;
-    document.querySelectorAll('#langChips input[name="sources_languages"]').forEach(function (i) {
-      if (i.value === lang) found = i;
-    });
-    return found;
-  }
-  function ensureLangChip(lang) {
-    var i = langInput(lang);
-    if (i) return i;
-    var chipsEl = document.getElementById('langChips');
-    var lab = document.createElement('label');
-    lab.className = 'chip';
-    lab.setAttribute('data-country-lang', lang);
-    var pair = LANG_LABELS[lang] || [lang, CC.langTh[lang] || lang];
-    lab.innerHTML = '<input class="sr" type="checkbox" name="sources_languages"><span></span>';
-    lab.querySelector('input').value = lang;
-    var span = lab.querySelector('span');
-    span.dataset.en = pair[0];
-    span.dataset.th = pair[1];
-    span.textContent = pair[curLang === 'th' ? 1 : 0];
-    var other = document.getElementById('langOtherChip');
-    if (other) chipsEl.insertBefore(lab, other);
-    else chipsEl.appendChild(lab);
-    langCountry[lang] = true;
-    return lab.querySelector('input');
-  }
-  function neededLangs() {
-    /* top languages: auto-ticked */
-    var need = {};
-    checks('countries').forEach(function (c) {
-      (COUNTRY_LANGS[c] || []).forEach(function (l) { need[l] = true; });
-    });
-    extras.forEach(function (x) {
-      var e = x.c && BYCODE[x.c];
-      if (e && e[4].length) need[e[4][0]] = true;
-    });
-    return need;
-  }
-  function offeredLangs() {
-    /* second languages of searched countries: chip shown, left unticked.
-       Nothing offered when English is the top or the second language. */
-    var off = {};
-    var top = neededLangs();
-    extras.forEach(function (x) {
-      var e = x.c && BYCODE[x.c];
-      if (!e || e[4].length < 2) return;
-      if (e[4][0] === 'English' || e[4][1] === 'English') return;
-      if (!top[e[4][1]]) off[e[4][1]] = true;
-    });
-    return off;
-  }
-  function dropCountryChip(lang) {
-    var i = langInput(lang);
-    if (!i || BASE_LANGS.indexOf(lang) >= 0) { delete langCountry[lang]; return; }
-    var lab = i.closest('.chip');
-    if (lab && lab.parentNode) lab.parentNode.removeChild(lab);
-    delete langCountry[lang];
-  }
-  function onCountryChange() {
-    var need = neededLangs();
-    var off = offeredLangs();
-    Object.keys(need).forEach(function (l) {
-      var i = ensureLangChip(l);
-      if (!i.checked) {
-        i.checked = true;
-        syncChoice(i);
-        langAuto[l] = true;
-      }
-      delete langOffered[l];
-    });
-    Object.keys(off).forEach(function (l) {
-      var had = !!langInput(l);
-      var i = ensureLangChip(l);
-      /* offer only a chip that was not there before, or that is already an untouched offer */
-      if (!i.checked && (!had || langOffered[l])) langOffered[l] = true;
-    });
-    var all = {};
-    Object.keys(langAuto).forEach(function (l) { all[l] = true; });
-    Object.keys(langCountry).forEach(function (l) { all[l] = true; });
-    Object.keys(langOffered).forEach(function (l) { all[l] = true; });
-    Object.keys(all).forEach(function (l) {
-      if (need[l]) return;
-      var i = langInput(l);
-      if (off[l]) {
-        /* still offered by another country: an auto tick that lost its top country goes back to unticked */
-        if (langAuto[l] && i) { i.checked = false; syncChoice(i); langOffered[l] = true; }
-        delete langAuto[l];
-        return;
-      }
-      if (langAuto[l] && i) {
-        i.checked = false;
-        syncChoice(i);
-      }
-      delete langAuto[l];
-      delete langOffered[l];
-      if (langCountry[l] && !(i && i.checked)) dropCountryChip(l);
-    });
-    syncCompare(true);
   }
   /* ---- searchable country picker (data: js/countries.js, from Unicode CLDR) ---- */
   var CC = window.CLDR_COUNTRIES || { countries: [], langTh: {} };
@@ -473,9 +340,9 @@
     });
   }
   function afterCountryEdit() {
-    onCountryChange();
+    syncCompare(true);
     dirty = true;
-    if (attempted[4]) validateStep(4, false);
+    if (attempted[2]) validateStep(2, false);
     persist();
   }
   function cpPick(i) {
@@ -548,16 +415,6 @@
     });
   }
 
-  function onLangChange(t) {
-    if (t.name !== 'sources_languages') return;
-    delete langAuto[t.value];
-    if (t.checked) delete langOffered[t.value]; /* ticked by hand: stays */
-    if (!t.checked && langCountry[t.value] && !neededLangs()[t.value]) {
-      if (offeredLangs()[t.value]) langOffered[t.value] = true;
-      else dropCountryChip(t.value);
-    }
-  }
-
   function showTab(id) {
     var known = false;
     document.querySelectorAll('.ptabs button').forEach(function (x) {
@@ -574,31 +431,6 @@
     });
   }
 
-  function critTotal() {
-    var t = 0;
-    document.querySelectorAll('#crows .weight').forEach(function (i) {
-      var v = parseInt(i.value, 10);
-      if (!isNaN(v)) t += v;
-    });
-    return t;
-  }
-  function namedCriteria() {
-    var n = 0;
-    document.querySelectorAll('#crows .crit').forEach(function (r) {
-      var name = r.querySelector('input');
-      if (name && name.value.trim()) n++;
-    });
-    return n;
-  }
-  function unnamedWeight() {
-    var found = null;
-    document.querySelectorAll('#crows .crit').forEach(function (r) {
-      if (found) return;
-      var ins = r.querySelectorAll('input');
-      if (ins[0] && ins[1] && !ins[0].value.trim() && String(ins[1].value).trim()) found = ins[0];
-    });
-    return found;
-  }
   function otherTextBox(picked) {
     if (!picked) return null;
     var card = picked.closest && picked.closest('.card');
@@ -645,14 +477,8 @@
     if (!text || text.value.trim()) return null;
     return text;
   }
-  function customRangeBad() {
-    if (radioValue('recency') !== 'Custom') return false;
-    var from = document.getElementById('recFrom').value;
-    var to = document.getElementById('recTo').value;
-    return !from || !to || from > to;
-  }
   function isFormStep(s) {
-    return /^step[1-8]$/.test(s || '');
+    return /^step[1-4]$/.test(s || '');
   }
   function ensureRequestId() {
     if (!requestId) {
@@ -660,44 +486,24 @@
     }
     return requestId;
   }
-  function langOtherChecked() {
-    var chip = document.getElementById('langOtherChip');
-    if (!chip) return false;
-    var i = chip.querySelector('input');
-    return !!(i && i.checked);
+  function asList(v) {
+    if (Array.isArray(v)) return v;
+    if (v) return [v];
+    return [];
   }
   function draftHasAnswers(d) {
     if (!d) return false;
-    if (d.name || d.email || d.dept || d.dept_other || d.topic || d.decision || d.consumer || d.comp || d.nums || d.links || d.liked || d.hard) return true;
-    if (d.research_type || d.purpose || d.format || d.length || d.report_language || d.recency || d.compare || d.rank) return true;
+    if (d.name || d.email || d.dept || d.dept_other || d.topic || d.objective || d.consumer || d.comp || d.nums || d.links || d.liked || d.hard) return true;
+    if (d.report_language || d.compare) return true;
+    if (String(d.research_type_other || '').trim() || String(d.purpose_other || '').trim() || String(d.dept_other || '').trim()) return true;
     function filled(list) {
-      return Array.isArray(list) && list.some(function (x) { return String(x || '').trim(); });
+      return asList(list).some(function (x) {
+        if (x && typeof x === 'object') return !!(x.c || String(x.t || '').trim());
+        return !!String(x || '').trim();
+      });
     }
-    if (filled(d.questions) || filled(d.options) || filled(d.used_by) || filled(d.product) || filled(d.product_category) || filled(d.countries) || filled(d.cover) || filled(d.countries_extra)) return true;
-    if (Array.isArray(d.criteria) && d.criteria.some(function (c) { return c && ((c.name && String(c.name).trim()) || (c.weight && String(c.weight).trim())); })) return true;
-    var langs = Array.isArray(d.sources_languages) ? d.sources_languages.filter(function (l) { return l && l !== 'Other'; }) : null;
-    if (langs && (langs.length !== 1 || langs[0] !== 'English')) return true;
-    if (d.sources_languages_added && String(d.sources_languages_other || '').trim()) return true;
+    if (filled(d.questions) || filled(d.used_by) || filled(d.research_type) || filled(d.purpose) || filled(d.product) || filled(d.product_category) || filled(d.countries) || filled(d.cover) || filled(d.countries_extra)) return true;
     return false;
-  }
-  function updateTotal() {
-    var e = document.getElementById('critTotal');
-    if (!e) return;
-    var t = critTotal();
-    if (t === 100) weightBad = false;
-    var th = curLang === 'th';
-    var text;
-    if (t === 100) text = th ? 'รวม 100 / 100' : 'Total 100 / 100';
-    else if (t < 100) text = th ? ('รวม ' + t + ' / 100 · เพิ่มอีก ' + (100 - t)) : ('Total ' + t + ' / 100 · add ' + (100 - t));
-    else text = th ? ('รวม ' + t + ' / 100 · ลดลง ' + (t - 100)) : ('Total ' + t + ' / 100 · remove ' + (t - 100));
-    e.className = 'total' + (t === 100 ? ' ok' : (weightBad ? ' bad' : ''));
-    e.textContent = text;
-    var bar = document.getElementById('critBar');
-    if (bar && bar.firstElementChild) {
-      bar.firstElementChild.style.width = Math.min(t, 100) + '%';
-      bar.setAttribute('aria-valuenow', String(Math.min(t, 100)));
-      bar.setAttribute('aria-valuetext', text);
-    }
   }
 
   function showErr(el, pair) {
@@ -740,7 +546,7 @@
     scope.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
     scope.querySelectorAll('[aria-describedby]').forEach(function (el) {
       var parts = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (id) {
-        return id && !/Err$/.test(id) && id !== 'critTotal';
+        return id && !/Err$/.test(id);
       });
       if (parts.length) el.setAttribute('aria-describedby', parts.join(' '));
       else el.removeAttribute('aria-describedby');
@@ -748,14 +554,6 @@
   }
   function firstFocus(root) {
     return root ? root.querySelector('input, select, textarea') : null;
-  }
-  function firstEmptyCrit() {
-    var rows = document.querySelectorAll('#crows .crit');
-    for (var i = 0; i < rows.length; i++) {
-      var name = rows[i].querySelector('input');
-      if (name && !name.value.trim()) return name;
-    }
-    return document.querySelector('#crows input');
   }
 
   function validateStep(n, doFocus) {
@@ -792,60 +590,18 @@
       else flagOther('used_by', 'usedErr');
     } else if (n === 2) {
       if (!val('topic')) bad(q('topic'), 'topicErr', MSG.fill);
-      if (!radioValue('research_type')) bad(document.getElementById('typeCards'), 'typeErr', MSG.choose);
+      if (!checks('research_type').length) bad(document.getElementById('typeCards'), 'typeErr', MSG.chooseAny);
       else flagOther('research_type', 'typeErr');
-      if (!radioValue('purpose')) bad(document.getElementById('purposeCards'), 'purposeErr', MSG.choose);
-      else flagOther('purpose', 'purposeErr');
+      flagOther('purpose', 'purposeErr');
+      if (!val('objective')) bad(q('objective'), 'objectiveErr', MSG.fill);
       var anyQ = false;
       document.querySelectorAll('#qrows input').forEach(function (i) { if (i.value.trim()) anyQ = true; });
       if (!anyQ) bad(document.getElementById('qrows'), 'questionsErr', MSG.question);
-      if (!val('decision')) bad(q('decision'), 'decisionErr', MSG.fill);
-    } else if (n === 3) {
-      flagOther('product_category', 'catErr');
-    } else if (n === 4) {
       if (countriesMissing()) bad(document.getElementById('countries'), 'ctyErr', MSG.country);
+      flagOther('product_category', 'catErr');
       if (!document.querySelector('#coverChips input:checked')) bad(document.getElementById('coverChips'), 'coverErr', MSG.chooseAny);
       else flagOther('cover', 'coverErr');
-      flagOther('sources_languages', 'langErr');
-      if (!radioValue('recency')) bad(document.getElementById('recency'), 'recencyErr', MSG.choose);
-      else if (customRangeBad()) {
-        var fromEl = document.getElementById('recFrom');
-        var toEl = document.getElementById('recTo');
-        var focusDate = !fromEl.value ? fromEl : toEl;
-        bad(document.getElementById('recency'), 'recencyErr', MSG.range, focusDate);
-        [fromEl, toEl].forEach(function (el) {
-          var badField = !el.value || (fromEl.value && toEl.value && fromEl.value > toEl.value);
-          if (!badField) return;
-          el.classList.add('invalid');
-          el.setAttribute('aria-invalid', 'true');
-          el.setAttribute('aria-describedby', 'recencyErr');
-        });
-      }
-    } else if (n === 5) {
-      if (radioValue('rank_score') === 'yes') {
-        var reveal = document.getElementById('rankReveal');
-        var nameless = unnamedWeight();
-        if (nameless) bad(reveal, 'rankErr', MSG.critName, nameless);
-        else if (namedCriteria() < 1) bad(reveal, 'rankErr', MSG.criterion, firstEmptyCrit());
-        else if (critTotal() !== 100) {
-          weightBad = true;
-          updateTotal();
-          var totalLine = document.getElementById('critTotal');
-          if (totalLine && totalLine.scrollIntoView) {
-            try { totalLine.scrollIntoView({ block: 'center' }); } catch (eScroll) {}
-          }
-          var weight = document.querySelector('#crows .weight');
-          if (reveal) reveal.setAttribute('aria-invalid', 'true');
-          if (weight) {
-            weight.setAttribute('aria-invalid', 'true');
-            weight.setAttribute('aria-describedby', 'critTotal');
-          }
-          if (!problem) problem = { focus: weight };
-        }
-      }
-    } else if (n === 7) {
-      if (!radioValue('format')) bad(document.getElementById('formatCards'), 'formatErr', MSG.choose);
-      if (!radioValue('length')) bad(document.getElementById('lengthCards'), 'lengthErr', MSG.choose);
+    } else if (n === 3) {
       if (!radioValue('report_language')) bad(document.getElementById('reportCards'), 'reportErr', MSG.choose);
       var liked = document.getElementById('liked').value;
       var hard = document.getElementById('hard').value;
@@ -863,7 +619,7 @@
     var first = null;
     var stepN = 0;
     var n;
-    for (n = 1; n <= 7; n++) {
+    for (n = 1; n <= 3; n++) {
       attempted[n] = true;
       var problem = validateStep(n, false);
       if (problem && !first) { first = problem; stepN = n; }
@@ -884,7 +640,7 @@
   }
 
   function rowItems(box) {
-    return box.querySelectorAll(box.id === 'crows' ? '.crit' : '.row');
+    return box.querySelectorAll('.row');
   }
   function makeRowX() {
     var b = document.createElement('button');
@@ -908,11 +664,6 @@
     wrap.appendChild(input);
     return wrap;
   }
-  function syncOptNote() {
-    var note = document.getElementById('optNote');
-    if (!note) return;
-    note.hidden = document.querySelectorAll('#orows .row').length < 6;
-  }
   function refreshRows(boxId) {
     var box = document.getElementById(boxId);
     if (!box) return;
@@ -934,17 +685,11 @@
       var addQ = document.querySelector('[data-add="qrows"]');
       if (addQ) addQ.style.display = rows.length >= 3 ? 'none' : '';
     }
-    if (boxId === 'crows') {
-      var addC = document.getElementById('addCrit');
-      if (addC) addC.style.display = rows.length >= 5 ? 'none' : '';
-      updateTotal();
-    }
-    if (boxId === 'orows') syncOptNote();
     persist();
   }
   function neighborRow(row, dir) {
     var sib = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
-    while (sib && !sib.classList.contains('row') && !sib.classList.contains('crit')) {
+    while (sib && !sib.classList.contains('row')) {
       sib = dir < 0 ? sib.previousElementSibling : sib.nextElementSibling;
     }
     return sib;
@@ -974,40 +719,6 @@
     if (btn && max && rowItems(box).length >= max) btn.style.display = 'none';
     return r;
   }
-  function addCritRow() {
-    var box = document.getElementById('crows');
-    if (rowItems(box).length >= 5) return null;
-    var r = document.createElement('div');
-    r.className = 'crit';
-    var phEn = 'e.g. Quality';
-    var phTh = 'เช่น คุณภาพ';
-    r.innerHTML = '<span class="inbox"><input type="text" maxlength="300" data-en-ph="' + phEn + '" data-th-ph="' + phTh + '" placeholder="' + (curLang === 'th' ? phTh : phEn) + '"></span><div class="pct"><input class="weight" type="text" inputmode="numeric" maxlength="3" placeholder="0–100"><span>%</span></div>';
-    box.appendChild(r);
-    wireLimits(r);
-    refreshRows('crows');
-    return r;
-  }
-  function addLangChip(focus) {
-    if (document.getElementById('langOtherChip')) {
-      document.getElementById('addLang').style.display = 'none';
-      return;
-    }
-    var chipsEl = document.getElementById('langChips');
-    var lab = document.createElement('label');
-    lab.className = 'chip sel';
-    lab.id = 'langOtherChip';
-    lab.setAttribute('data-other', '');
-    lab.innerHTML = '<input class="sr" type="checkbox" name="sources_languages" value="Other" checked><span data-en="Other" data-th="อื่น ๆ"></span>';
-    lab.querySelector('span').textContent = curLang === 'th' ? 'อื่น ๆ' : 'Other';
-    chipsEl.appendChild(lab);
-    var f = chipsEl.nextElementSibling;
-    if (f && f.classList.contains('chip-other-field')) f.classList.add('show');
-    document.getElementById('addLang').style.display = 'none';
-    if (focus && f) {
-      var input = f.querySelector('input');
-      if (input) input.focus();
-    }
-  }
   function setSimpleRows(id, values, min, max, btn, addFn) {
     values = Array.isArray(values) ? values.slice() : [];
     var target = Math.max(min, values.length);
@@ -1023,24 +734,9 @@
     refreshRows(id);
     if (btn) btn.style.display = (max && rowItems(box).length >= max) ? 'none' : '';
   }
-  function setCriteria(list) {
-    list = Array.isArray(list) && list.length ? list : [{ name: '', weight: '' }, { name: '', weight: '' }];
-    var box = document.getElementById('crows');
-    var target = Math.max(2, Math.min(5, list.length));
-    while (rowItems(box).length < target) addCritRow();
-    while (rowItems(box).length > target) box.removeChild(rowItems(box)[rowItems(box).length - 1]);
-    var rows = rowItems(box);
-    for (var i = 0; i < rows.length; i++) {
-      var ins = rows[i].querySelectorAll('input');
-      var item = list[i] || { name: '', weight: '' };
-      ins[0].value = item.name || '';
-      ins[1].value = item.weight || '';
-    }
-    refreshRows('crows');
-  }
   function setChecks(name, values) {
     var set = {};
-    (values || []).forEach(function (v) { set[v] = true; });
+    asList(values).forEach(function (v) { set[v] = true; });
     document.querySelectorAll('input[name="' + name + '"]').forEach(function (i) {
       i.checked = !!set[i.value];
       syncChoice(i);
@@ -1096,22 +792,19 @@
       email: document.getElementById('email').value,
       dept: document.getElementById('dept').value,
       dept_other: document.getElementById('deptOther').value,
-      lang_auto: Object.keys(langAuto),
-      lang_country: Object.keys(langCountry),
-      lang_offered: Object.keys(langOffered),
       used_by: checks('used_by'),
       used_by_other: chipOtherValue('usedChips'),
       topic: document.getElementById('topic').value,
-      research_type: radioValue('research_type'),
+      research_type: checks('research_type'),
       research_type_other: cardOtherValue('research_type', 'Something else'),
-      purpose: radioValue('purpose'),
-      purpose_other: cardOtherValue('purpose', 'Other'),
+      purpose: checks('purpose'),
+      purpose_other: chipOtherValue('purposeChips'),
+      objective: document.getElementById('objective').value,
       questions: (function () {
         var out = [];
         document.querySelectorAll('#qrows input').forEach(function (i) { out.push(i.value); });
         return out;
       })(),
-      decision: document.getElementById('decision').value,
       product: checks('product'),
       product_tab: tabBtn ? tabBtn.dataset.ptab : 'fj',
       product_category: checks('product_category'),
@@ -1122,31 +815,9 @@
       compare: radioValue('compare_side_by_side'),
       cover: checks('cover'),
       cover_other: chipOtherValue('coverChips'),
-      recency: radioValue('recency'),
-      recency_from: document.getElementById('recFrom').value,
-      recency_to: document.getElementById('recTo').value,
-      sources_languages: checks('sources_languages').filter(function (v) { return v !== 'Other'; }),
-      sources_languages_other: langOtherChecked() ? chipOtherValue('langChips') : '',
-      sources_languages_added: langOtherChecked(),
-      options: (function () {
-        var out = [];
-        document.querySelectorAll('#orows input').forEach(function (i) { out.push(i.value); });
-        return out;
-      })(),
-      rank: radioValue('rank_score'),
-      criteria: (function () {
-        var out = [];
-        document.querySelectorAll('#crows .crit').forEach(function (r) {
-          var ins = r.querySelectorAll('input');
-          out.push({ name: ins[0].value, weight: ins[1].value });
-        });
-        return out;
-      })(),
       comp: document.getElementById('comp').value,
       nums: document.getElementById('nums').value,
       links: document.getElementById('links').value,
-      format: radioValue('format'),
-      length: radioValue('length'),
       report_language: radioValue('report_language'),
       liked: document.getElementById('liked').value,
       hard: document.getElementById('hard').value,
@@ -1164,14 +835,14 @@
     setChecks('used_by', d.used_by);
     setChipOther('usedChips', d.used_by_other);
     document.getElementById('topic').value = d.topic || '';
-    setRadio('research_type', d.research_type || '');
+    setChecks('research_type', d.research_type);
     setCardOther('research_type', 'Something else', d.research_type_other);
-    setRadio('purpose', d.purpose || '');
-    setCardOther('purpose', 'Other', d.purpose_other);
+    setChecks('purpose', d.purpose);
+    setChipOther('purposeChips', d.purpose_other);
+    document.getElementById('objective').value = d.objective || '';
     setSimpleRows('qrows', d.questions, 2, 3, document.querySelector('[data-add="qrows"]'), function () {
       addTextRow('qrows', 3, document.querySelector('[data-add="qrows"]'));
     });
-    document.getElementById('decision').value = d.decision || '';
     setChecks('product', d.product);
     showTab(d.product_tab);
     syncCat(false);
@@ -1190,41 +861,10 @@
     syncCompare(true);
     setChecks('cover', d.cover);
     setChipOther('coverChips', d.cover_other);
-    setRadio('recency', d.recency || '');
-    syncRecency();
-    document.getElementById('recFrom').value = d.recency_from || '';
-    document.getElementById('recTo').value = d.recency_to || '';
-    langAuto = {};
-    langCountry = {};
-    langOffered = {};
-    (d.lang_offered || []).forEach(function (l) { langOffered[l] = true; });
-    (d.lang_country || []).forEach(function (l) { ensureLangChip(l); });
-    document.querySelectorAll('#langChips [data-country-lang]').forEach(function (lab) {
-      var l = lab.getAttribute('data-country-lang');
-      if ((d.lang_country || []).indexOf(l) < 0) lab.parentNode.removeChild(lab);
-    });
-    if (d.sources_languages_added) addLangChip(false);
-    var savedLangs = Array.isArray(d.sources_languages) ? d.sources_languages.filter(function (v) { return v && v !== 'Other'; }) : null;
-    var langList = (d.sources_languages || []).concat(d.sources_languages_added ? ['Other'] : []);
-    if (!savedLangs || !savedLangs.length) {
-      if (langList.indexOf('English') < 0) langList.push('English');
-    }
-    setChecks('sources_languages', langList);
-    if (langOtherChecked()) setChipOther('langChips', d.sources_languages_other);
-    if (d.lang_auto == null) onCountryChange();
-    else (d.lang_auto || []).forEach(function (l) { langAuto[l] = true; });
     requestId = d.request_id || '';
-    setSimpleRows('orows', d.options, 2, 0, document.querySelector('[data-add="orows"]'), function () {
-      addTextRow('orows', 0, document.querySelector('[data-add="orows"]'));
-    });
-    setRadio('rank_score', d.rank || '');
-    syncRank();
-    setCriteria(d.criteria);
     document.getElementById('comp').value = d.comp || '';
     document.getElementById('nums').value = d.nums || '';
     document.getElementById('links').value = d.links || '';
-    setRadio('format', d.format || '');
-    setRadio('length', d.length || '');
     setRadio('report_language', d.report_language || '');
     document.getElementById('liked').value = d.liked || '';
     document.getElementById('hard').value = d.hard || '';
@@ -1235,12 +875,12 @@
     var has = false;
     try {
       var existing = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-      has = !!(existing && existing.v === 2);
+      has = !!(existing && existing.v === 3);
     } catch (e) { return; }
     if (!dirty && !has) return;
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
-        v: 2, savedAt: Date.now(), step: lastFormStep, lang: curLang, data: collect()
+        v: 3, savedAt: Date.now(), step: lastFormStep, lang: curLang, data: collect()
       }));
     } catch (e2) {}
   }
@@ -1249,7 +889,7 @@
       var raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return null;
       var o = JSON.parse(raw);
-      if (!o || o.v !== 2 || !o.data) return null;
+      if (!o || o.v !== 3 || !o.data) return null;
       if (!o.savedAt || Date.now() - o.savedAt > DRAFT_MS) {
         localStorage.removeItem(DRAFT_KEY);
         return null;
@@ -1293,71 +933,39 @@
     document.getElementById('dept').value = '';
     document.getElementById('deptOther').value = '';
     syncDept();
-    document.querySelectorAll('#langChips [data-country-lang]').forEach(function (lab) { lab.parentNode.removeChild(lab); });
-    langAuto = {};
-    langCountry = {};
-    langOffered = {};
     extras = [];
     renderExtras();
     cpClose();
     syncCompare(true);
     document.querySelectorAll('.chip-other-field').forEach(function (f) { f.classList.remove('show'); });
-    var langChip = document.getElementById('langOtherChip');
-    if (langChip && langChip.parentNode) langChip.parentNode.removeChild(langChip);
-    document.getElementById('addLang').style.display = '';
     trimRows('qrows', 2);
-    trimRows('orows', 2);
-    trimRows('crows', 2);
     document.querySelector('[data-add="qrows"]').style.display = '';
-    document.querySelector('[data-add="orows"]').style.display = '';
-    document.getElementById('addCrit').style.display = '';
     var qi = document.querySelectorAll('#qrows .row');
     for (var a = 0; a < qi.length; a++) {
       var nspan = qi[a].querySelector('.n');
       if (nspan) nspan.textContent = String(a + 1);
     }
-    var oi = document.querySelectorAll('#orows .row');
-    for (var b = 0; b < oi.length; b++) {
-      var nspan2 = oi[b].querySelector('.n');
-      if (nspan2) nspan2.textContent = String(b + 1);
-    }
     showTab('fj');
-    syncRecency();
-    syncRank();
     syncCat(false);
-    weightBad = false;
     refreshRows('qrows');
-    refreshRows('orows');
-    refreshRows('crows');
     var n;
-    for (n = 1; n <= 8; n++) {
+    for (n = 1; n <= 4; n++) {
       clearErrors(document.getElementById('step' + n));
       attempted[n] = false;
     }
-    updateTotal();
-    var enChip = langInput('English');
-    if (enChip) { enChip.checked = true; syncChoice(enChip); }
     resetSubmitBtn();
     suppress = false;
   }
 
   function foldOther(values, otherText) {
     var out = [];
-    (values || []).forEach(function (v) {
-      if (v === 'Other') {
+    asList(values).forEach(function (v) {
+      if (v === 'Other' || v === 'Something else') {
         var t = (otherText || '').trim();
-        out.push(t ? 'Other: ' + t : 'Other');
+        out.push(t ? v + ': ' + t : v);
       } else out.push(v);
     });
     return out;
-  }
-  function singleFold(value, flag, otherText) {
-    if (!value) return '';
-    if (value === flag) {
-      var t = (otherText || '').trim();
-      return t ? value + ': ' + t : value;
-    }
-    return value;
   }
   function nonEmpty(list) {
     var out = [];
@@ -1369,38 +977,16 @@
   }
   function buildPayload(d) {
     var catOn = document.getElementById('catQ').style.display !== 'none';
-    var rec = d.recency || '';
-    if (d.recency === 'Custom') {
-      var from = d.recency_from || '';
-      var to = d.recency_to || '';
-      rec = (from || to) ? ('Custom: ' + (from || '…') + ' – ' + (to || '…')) : 'Custom';
-    }
-    var rank;
-    if (d.rank === 'no') rank = 'No';
-    else if (d.rank === 'yes') {
-      rank = [];
-      (d.criteria || []).forEach(function (c) {
-        var name = (c.name || '').trim();
-        var w = String(c.weight || '').trim();
-        if (!name && w === '') return;
-        var item = { criterion: name };
-        if (w !== '') item.weight = Number(w);
-        rank.push(item);
-      });
-    } else rank = '';
-    var langs = (d.sources_languages || []).slice();
-    var extra = (d.sources_languages_other || '').trim();
-    if (d.sources_languages_added && extra) langs.push(extra);
     return {
       name: (d.name || '').trim(),
       work_email: (d.email || '').trim(),
       department: d.dept === 'Other' ? (d.dept_other || '').trim() : (d.dept || ''),
       used_by: foldOther(d.used_by, d.used_by_other),
       topic: (d.topic || '').trim(),
-      research_type: singleFold(d.research_type, 'Something else', d.research_type_other),
-      purpose: singleFold(d.purpose, 'Other', d.purpose_other),
+      research_type: foldOther(d.research_type, d.research_type_other),
+      purpose: foldOther(d.purpose, d.purpose_other),
+      objective: (d.objective || '').trim(),
       questions: nonEmpty(d.questions),
-      decision: (d.decision || '').trim(),
       product: d.product || [],
       product_category: catOn ? foldOther(d.product_category, d.product_category_other) : [],
       target_consumer: (d.consumer || '').trim(),
@@ -1415,15 +1001,11 @@
       })(),
       compare_side_by_side: compareBox().style.display === 'none' ? '' : d.compare === 'yes' ? 'Yes' : d.compare === 'no' ? 'No' : '',
       cover: foldOther(d.cover, d.cover_other),
-      recency: rec,
-      sources_languages: langs,
-      options: nonEmpty(d.options),
-      ranking_criteria: rank,
       competitors: (d.comp || '').trim(),
       numbers_needed: (d.nums || '').trim(),
       useful_data: (d.links || '').trim(),
-      format: d.format || '',
-      length: d.length || '',
+      format: 'PowerPoint',
+      length: '~10 slides (research content)',
       report_language: d.report_language || '',
       preferred_date: d.liked || '',
       hard_deadline: d.hard || '',
@@ -1535,7 +1117,8 @@
     return out.join(', ');
   }
   function cardVal(k) {
-    var c = qe(k).querySelector('[data-single] .card.sel, [role="radiogroup"] .card.sel');
+    var root = qe(k);
+    var c = root && root.querySelector('[data-single] .card.sel, [role="radiogroup"] .card.sel');
     if (!c) return '';
     var t = c.querySelector('.t').textContent.trim();
     if (c.hasAttribute('data-other')) {
@@ -1543,6 +1126,21 @@
       if (i && i.value.trim()) t += ': ' + i.value.trim();
     }
     return t;
+  }
+  function multiCardVal(k) {
+    var root = qe(k);
+    var out = [];
+    if (!root) return '';
+    root.querySelectorAll('.cards .card.sel').forEach(function (c) {
+      var tEl = c.querySelector('.t');
+      var t = tEl ? tEl.textContent.trim() : '';
+      if (c.hasAttribute('data-other')) {
+        var i = c.querySelector('input.inline');
+        if (i && i.value.trim()) t += ': ' + i.value.trim();
+      }
+      if (t) out.push(t);
+    });
+    return out.join(', ');
   }
   function segVal(k) {
     var i = qe(k).querySelector('.seg input:checked');
@@ -1558,34 +1156,10 @@
     });
     return out;
   }
-  function critVals() {
-    if (radioValue('rank_score') !== 'yes') return null;
-    var out = [];
-    document.querySelectorAll('#crows .crit').forEach(function (r) {
-      var ins = r.querySelectorAll('input');
-      var t = ins[0].value.trim();
-      var n = ins[1].value.trim();
-      if (t || n) out.push((t || '—') + (n ? ' ' + n + '%' : ''));
-    });
-    return out;
-  }
-  function recencyVal() {
-    var c = qe('recency').querySelector('.card.sel');
-    if (!c) return '';
-    var t = c.querySelector('.t').textContent.trim();
-    if (c.hasAttribute('data-custom')) {
-      if (customRangeBad()) return '';
-      var d = document.querySelectorAll('#customDates input');
-      var a = fmtIso(d[0].value);
-      var b = fmtIso(d[1].value);
-      if (a || b) t += ': ' + (a || '…') + ' – ' + (b || '…');
-    }
-    return t;
-  }
   function productVal() {
     var out = [];
-    document.querySelectorAll('#step3 .pcard.sel .nm').forEach(function (n) { out.push(n.textContent.trim()); });
-    document.querySelectorAll('#step3 [data-multi-cards] .card.sel .t').forEach(function (n) { out.push(n.textContent.trim()); });
+    document.querySelectorAll('.pcard.sel .nm').forEach(function (n) { out.push(n.textContent.trim()); });
+    document.querySelectorAll('[data-multi-cards] .card.sel .t').forEach(function (n) { out.push(n.textContent.trim()); });
     return out.join(', ');
   }
   function deptVal() {
@@ -1595,9 +1169,6 @@
       return val('deptOther');
     }
     return d.options[d.selectedIndex].textContent.trim();
-  }
-  function totalMsg(tot) {
-    return curLang === 'th' ? 'รวมต้องเท่ากับ 100 (ตอนนี้ ' + tot + ')' : 'Total must be 100 (now ' + tot + ')';
   }
 
   var REVIEW = [
@@ -1609,36 +1180,21 @@
     ] },
     { step: 2, rows: [
       ['topic', 1, function () { return val('topic'); }],
-      ['research_type', 1, function () { return cardVal('research_type'); }],
-      ['purpose', 1, function () { return cardVal('purpose'); }],
+      ['research_type', 1, function () { return multiCardVal('research_type'); }],
+      ['purpose', 0, function () { return chipVals('purpose'); }],
+      ['objective', 1, function () { return val('objective'); }],
       ['questions', 1, function () { return listVals('#qrows input'); }],
-      ['decision', 1, function () { return val('decision'); }]
-    ] },
-    { step: 3, rows: [
-      ['product', 0, productVal],
-      ['product_category', 0, function () { return document.getElementById('catQ').style.display === 'none' ? null : chipVals('product_category'); }],
-      ['target_consumer', 0, function () { return val('consumer'); }]
-    ] },
-    { step: 4, rows: [
       ['countries', 1, countriesVal],
       ['compare_side_by_side', 0, function () { return compareBox().style.display === 'none' ? null : segVal('compare_side_by_side'); }],
+      ['product', 0, productVal],
+      ['product_category', 0, function () { return document.getElementById('catQ').style.display === 'none' ? null : chipVals('product_category'); }],
+      ['target_consumer', 0, function () { return val('consumer'); }],
       ['cover', 1, function () { return chipVals('cover'); }],
-      ['recency', 1, recencyVal],
-      ['sources_languages', 0, function () { return chipVals('sources_languages'); }]
-    ] },
-    { step: 5, rows: [
-      ['options', 0, function () { return listVals('#orows input'); }],
-      ['rank_score', 0, function () { return segVal('rank_score'); }],
-      ['ranking_criteria', 0, critVals],
       ['competitors', 0, function () { return val('comp'); }],
-      ['numbers_needed', 0, function () { return val('nums'); }]
-    ] },
-    { step: 6, rows: [
+      ['numbers_needed', 0, function () { return val('nums'); }],
       ['useful_data', 0, function () { return val('links'); }]
     ] },
-    { step: 7, rows: [
-      ['format', 1, function () { return cardVal('format'); }],
-      ['length', 1, function () { return cardVal('length'); }],
+    { step: 3, rows: [
       ['report_language', 1, function () { return cardVal('report_language'); }],
       ['preferred_date', 0, function () { return fmtIso(val('liked')); }],
       ['hard_deadline', 1, function () { return fmtIso(val('hard')); }]
@@ -1653,11 +1209,9 @@
         var v = r[2]();
         if (v === null) return;
         var empty = Array.isArray(v) ? v.length === 0 : !v;
-        var forceMiss = r[0] === 'ranking_criteria' && radioValue('rank_score') === 'yes' && namedCriteria() === 0;
         var liked = document.getElementById('liked').value;
         var hard = document.getElementById('hard').value;
-        if (forceMiss || (r[1] && empty)) miss++;
-        else if (r[0] === 'ranking_criteria' && Array.isArray(v) && v.length && (critTotal() !== 100 || unnamedWeight())) miss++;
+        if (r[1] && empty) miss++;
         else if (r[0] === 'department' && document.getElementById('dept').value === 'Other' && !val('deptOther')) miss++;
         else if (incompleteOther(r[0])) miss++;
         else if (r[0] === 'work_email' && !validEmail(val('email'))) fix++;
@@ -1718,20 +1272,12 @@
         row.appendChild(el('div', 'k', labelOf(r[0])));
         var value = el('div', 'v');
         var empty = Array.isArray(v) ? v.length === 0 : !v;
-        var forceMiss = r[0] === 'ranking_criteria' && radioValue('rank_score') === 'yes' && namedCriteria() === 0;
-        if (forceMiss) {
-          value.className = 'v miss';
-          value.textContent = TXT.miss[curLang];
-          var tot0 = critTotal();
-          if (tot0 !== 100) value.appendChild(el('div', 'miss', totalMsg(tot0)));
-        } else if (empty) {
+        if (empty) {
           var kind = r[1] ? 'miss' : 'na';
           value.className = 'v ' + kind;
           value.textContent = TXT[kind][curLang];
         } else if (Array.isArray(v)) {
           v.forEach(function (line) { value.appendChild(el('div', '', line)); });
-          if (r[0] === 'ranking_criteria' && critTotal() !== 100) value.appendChild(el('div', 'miss', totalMsg(critTotal())));
-          if (r[0] === 'ranking_criteria' && unnamedWeight()) value.appendChild(el('div', 'miss', MSG.critName[curLang]));
         } else value.textContent = v;
         if (incompleteOther(r[0])) value.appendChild(el('div', 'miss', MSG.fill[curLang]));
         if (r[0] === 'work_email' && v && !validEmail(String(v).trim())) {
@@ -1956,7 +1502,6 @@
     });
     if (cpList() && !cpList().hidden) cpRender();
     renderStatus();
-    updateTotal();
     buildReview();
     buildDone();
     dirty = true;
@@ -1965,6 +1510,10 @@
 
   function route() {
     var raw = (location.hash || '#step1').replace('#', '');
+    if (/^step[5-8]$/.test(raw)) {
+      location.hash = '#step1';
+      return;
+    }
     if (raw === 'done' && !receipt) {
       if (location.hash !== '#step1') {
         location.hash = '#step1';
@@ -1998,8 +1547,8 @@
         window.scrollTo(0, Math.max(0, y));
       }
     }
-    if (h === 'step8' || h === 'done' || st === 'status') fromReview = false;
-    document.body.classList.toggle('from-review', fromReview && /^step[1-7]$/.test(h));
+    if (h === 'step4' || h === 'done' || st === 'status') fromReview = false;
+    document.body.classList.toggle('from-review', fromReview && /^step[1-3]$/.test(h));
     if (/^step/.test(h)) {
       lastFormStep = h;
       if (submittedLock) submittedLock = false;
@@ -2011,8 +1560,7 @@
       else placeDraftNote();
     }
     if (isFormStep(h)) routedStep = h;
-    if (h === 'step8') buildReview();
-    updateTotal();
+    if (h === 'step4') buildReview();
     if (h === 'done') buildDone();
     if (st === 'status') loadStatus();
     if (focusOnRoute) {
@@ -2053,13 +1601,6 @@
     document.querySelectorAll('#qrows .row input[type="text"]').forEach(function (el, i) {
       label(el, 'Research question ' + (i + 1), 'คำถามวิจัยข้อ ' + (i + 1));
     });
-    document.querySelectorAll('#orows .row input[type="text"]').forEach(function (el, i) {
-      label(el, 'Option ' + (i + 1), 'ตัวเลือกที่ ' + (i + 1));
-    });
-    document.querySelectorAll('#crows .crit').forEach(function (row, i) {
-      label(row.querySelector('input:not(.weight)'), 'Criterion ' + (i + 1), 'เกณฑ์ที่ ' + (i + 1));
-      label(row.querySelector('.weight'), 'Importance ' + (i + 1), 'ความสำคัญที่ ' + (i + 1));
-    });
   }
   function countNode(el) {
     if (!el || el.name === 'website' || el.classList.contains('weight')) return null;
@@ -2068,14 +1609,12 @@
       var next = box && box.nextElementSibling;
       return next && next.classList.contains('count') ? next : null;
     }
-    if (el.closest && el.closest('.crit')) return el.closest('.crit').querySelector(':scope > .count');
     var wrap = el.closest && el.closest('.inbox');
     var sib = wrap ? wrap.nextElementSibling : el.nextElementSibling;
     return sib && sib.classList.contains('count') ? sib : null;
   }
   function placeCount(el, node) {
     if (el.id === 'ctySearch') el.closest('.cp-box').insertAdjacentElement('afterend', node);
-    else if (el.closest && el.closest('.crit')) el.closest('.crit').appendChild(node);
     else if (el.closest && el.closest('.inbox')) el.closest('.inbox').insertAdjacentElement('afterend', node);
     else el.insertAdjacentElement('afterend', node);
   }
@@ -2133,12 +1672,6 @@
       var t = e.target;
       if (!t || !t.classList) return;
       dirty = true;
-      if (t.classList.contains('weight')) {
-        var v = String(t.value).replace(/\D/g, '').slice(0, 3);
-        if (v !== '' && +v > 100) v = '100';
-        if (t.value !== v) t.value = v;
-        updateTotal();
-      }
       if (t.tagName === 'TEXTAREA' || t.type === 'text') refreshCount(t);
       var n = stepNum(t);
       if (n && attempted[n]) validateStep(n, false);
@@ -2152,23 +1685,29 @@
       if (t.type === 'checkbox' || t.type === 'radio') {
         syncChoice(t);
         syncOther(t);
-        if (t.name === 'recency') syncRecency();
-        if (t.name === 'rank_score') syncRank();
         if (t.name === 'product') syncProduct(t);
         if (t.name === 'countries') {
-          onCountryChange();
+          syncCompare(true);
           if (t.value === 'Other') {
             if (t.checked) setTimeout(function () { cpSearchInput().focus(); }, 0);
             else { cpSearchInput().value = ''; cpClose(); }
           }
         }
-        if (t.name === 'sources_languages') onLangChange(t);
       }
       var n = stepNum(t);
       if (n && attempted[n]) validateStep(n, false);
       persist();
     });
     document.querySelectorAll('.nav .right > a.btn:not(.backreview)').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var n = stepNum(a);
+        attempted[n] = true;
+        if (validateStep(n, true)) return;
+        location.hash = a.getAttribute('href');
+      });
+    });
+    document.querySelectorAll('a.backreview').forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
         var n = stepNum(a);
@@ -2190,21 +1729,11 @@
         persist();
       });
     });
-    document.getElementById('addCrit').addEventListener('click', function () {
-      addCritRow();
-      persist();
-    });
-    ['qrows', 'orows', 'crows'].forEach(function (id) {
-      document.getElementById(id).addEventListener('click', function (e) {
-        var b = e.target.closest && e.target.closest('.rowx');
-        if (!b) return;
-        var row = b.closest('.row, .crit');
-        if (row) removeRow(row);
-      });
-    });
-    document.getElementById('addLang').addEventListener('click', function () {
-      addLangChip(true);
-      persist();
+    document.getElementById('qrows').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.rowx');
+      if (!b) return;
+      var row = b.closest('.row');
+      if (row) removeRow(row);
     });
     var tabs = document.querySelectorAll('.ptabs button');
     tabs.forEach(function (b, i) {
@@ -2257,6 +1786,7 @@
     var orig = route;
     route = function () { routed = true; orig(); };
     bind();
+    try { localStorage.removeItem(DRAFT_LEGACY); } catch (eLegacy) {}
     receipt = loadReceipt();
     var saved = loadDraft();
     suppress = true;
@@ -2273,8 +1803,6 @@
       location.hash = '#' + saved.step;
     }
     refreshRows('qrows');
-    refreshRows('orows');
-    refreshRows('crows');
     suppress = false;
     nameBareInputs();
     wireLimits(document);
