@@ -228,6 +228,7 @@
   body.on-status .hero, body.on-status .how { display: none; }
 
   .hint strong { font-weight: 600; color: #374151; }
+  [data-key="useful_data"] .hint strong { display: block; margin-top: 4px; }
 
   /* check your answers */
   .rev-group { padding: 18px 0 8px; }
