@@ -21,7 +21,8 @@
     deptOther: { en: 'Please type your department', th: 'กรุณาระบุแผนก' },
     emailReview: { en: 'Not a valid email', th: 'อีเมลไม่ถูกต้อง' },
     rankName: { en: 'Add a name for each weighted criteria', th: 'กรุณาระบุชื่อเกณฑ์สำหรับช่องที่ใส่น้ำหนัก' },
-    rankSum: { en: 'Weights must add up to 100%', th: 'น้ำหนักรวมต้องเท่ากับ 100%' }
+    rankSum: { en: 'Weights must add up to 100%', th: 'น้ำหนักรวมต้องเท่ากับ 100%' },
+    rankMix: { en: 'Add a weight for every criteria, or leave all weights blank.', th: 'กรุณาระบุน้ำหนักให้ครบทุกเกณฑ์ หรือเว้นว่างน้ำหนักทั้งหมด' }
   };
 
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -667,6 +668,7 @@
     var sum = 0;
     var badRange = false;
     var missingName = null;
+    var mixedBlank = null;
     rankRows().forEach(function (row) {
       var nameEl = row.querySelector('.crit-name');
       var wEl = row.querySelector('.crit-weight');
@@ -680,9 +682,10 @@
         else sum += n;
       }
       if (hasW && !name && !missingName) missingName = nameEl;
+      if (name && !hasW && !mixedBlank) mixedBlank = wEl || nameEl;
       rows.push({ name: nameEl ? nameEl.value : '', weight: raw });
     });
-    return { rows: rows, anyWeight: anyWeight, sum: sum, badRange: badRange, missingName: missingName };
+    return { rows: rows, anyWeight: anyWeight, sum: sum, badRange: badRange, missingName: missingName, mixedBlank: mixedBlank };
   }
   function updateRankTotal() {
     var el = document.getElementById('rankTotal');
@@ -692,6 +695,9 @@
     if (!s.anyWeight) {
       el.className = 'ranktotal';
       el.textContent = th ? 'รวม: —' : 'Total: —';
+    } else if (s.mixedBlank) {
+      el.className = 'ranktotal bad';
+      el.textContent = th ? MSG.rankMix.th : MSG.rankMix.en;
     } else if (s.sum === 100 && !s.badRange) {
       el.className = 'ranktotal ok';
       el.textContent = th ? 'รวม: 100%' : 'Total: 100%';
@@ -708,12 +714,18 @@
       el.removeAttribute('aria-invalid');
       if ((el.getAttribute('aria-describedby') || '') === 'rankErr') el.removeAttribute('aria-describedby');
     });
-    if (!s.missingName && !(s.anyWeight && (s.sum !== 100 || s.badRange))) {
+    var mix = s.anyWeight && s.mixedBlank;
+    if (!s.missingName && !mix && !(s.anyWeight && (s.sum !== 100 || s.badRange))) {
       if (err) err.classList.remove('show');
+      updateRankTotal();
       return null;
     }
     var focus = s.missingName;
     var msg = MSG.rankName;
+    if (!focus && mix) {
+      msg = MSG.rankMix;
+      focus = s.mixedBlank;
+    }
     if (!focus) {
       msg = MSG.rankSum;
       focus = document.querySelector('#rankRows .crit-weight');
@@ -724,6 +736,7 @@
       focus.setAttribute('aria-invalid', 'true');
       focus.setAttribute('aria-describedby', 'rankErr');
     }
+    updateRankTotal();
     return focus;
   }
   function formatRank(list) {
@@ -1870,24 +1883,39 @@
       if (n && attempted[n]) validateStep(n, false);
       persist();
     });
+    function holdForNewCompare(prevCount) {
+      if (!(prevCount < 2 && countryCount() >= 2)) return false;
+      syncCompare();
+      var box = compareBox();
+      if (box) {
+        requestAnimationFrame(function () {
+          try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+          catch (e) { box.scrollIntoView(true); }
+        });
+      }
+      return true;
+    }
+    function followNav(a) {
+      var n = stepNum(a);
+      var search = n === 2 ? cpSearchInput() : null;
+      var pending = !!(search && search.value.trim());
+      var prevCount = n === 2 ? countryCount() : 0;
+      commitPendingCountry();
+      if (n === 2 && pending && holdForNewCompare(prevCount)) return;
+      attempted[n] = true;
+      if (validateStep(n, true)) return;
+      location.hash = a.getAttribute('href');
+    }
     document.querySelectorAll('.nav .right > a.btn:not(.backreview)').forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        commitPendingCountry();
-        var n = stepNum(a);
-        attempted[n] = true;
-        if (validateStep(n, true)) return;
-        location.hash = a.getAttribute('href');
+        followNav(a);
       });
     });
     document.querySelectorAll('a.backreview').forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        commitPendingCountry();
-        var n = stepNum(a);
-        attempted[n] = true;
-        if (validateStep(n, true)) return;
-        location.hash = a.getAttribute('href');
+        followNav(a);
       });
     });
     document.getElementById('submitBtn').addEventListener('click', submitForm);
