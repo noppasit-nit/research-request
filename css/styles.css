@@ -405,7 +405,7 @@
   .count[hidden] { display: none !important; }
   .draftnote {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin: 0 0 14px; padding: 8px 4px 8px 12px;
+    margin: 16px 0; padding: 8px 4px 8px 12px;
     background: #f3f4f6; color: #1f2937; font-size: 14px; line-height: 1.4; border-radius: 8px;
   }
   .draftnote[hidden] { display: none !important; }
