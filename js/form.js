@@ -1667,6 +1667,7 @@
     });
     var st = document.getElementById(h).getAttribute('data-screen');
     document.body.classList.toggle('on-status', st === 'status');
+    document.body.classList.toggle('no-intro', h !== 'step1');
     setHardMin();
     var link = document.getElementById('statusLink');
     if (st === 'status') {
