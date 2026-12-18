@@ -20,7 +20,7 @@
     question: { en: 'Add at least one question', th: 'กรุณาเพิ่มคำถามอย่างน้อย 1 ข้อ' },
     deptOther: { en: 'Please type your department', th: 'กรุณาระบุแผนก' },
     emailReview: { en: 'Not a valid email', th: 'อีเมลไม่ถูกต้อง' },
-    rankName: { en: 'Add a name for each weighted criterion', th: 'กรุณาระบุชื่อเกณฑ์สำหรับช่องที่ใส่น้ำหนัก' },
+    rankName: { en: 'Add a name for each weighted criteria', th: 'กรุณาระบุชื่อเกณฑ์สำหรับช่องที่ใส่น้ำหนัก' },
     rankSum: { en: 'Weights must add up to 100%', th: 'น้ำหนักรวมต้องเท่ากับ 100%' }
   };
 
@@ -354,6 +354,14 @@
       document.querySelectorAll('#countries input[name="countries"]').forEach(function (inp) {
         if (inp.value === it.e.quick && !inp.checked) { inp.checked = true; syncChoice(inp); }
       });
+      if (extras.length === 0) {
+        var other = document.querySelector('#countries input[value="Other"]');
+        if (other && other.checked) {
+          other.checked = false;
+          syncChoice(other);
+          syncOther(other);
+        }
+      }
       msgEn = it.e.en + ' added';
       msgTh = 'เพิ่ม ' + it.e.th + ' แล้ว';
     } else {
@@ -633,7 +641,7 @@
     ['e.g. Consumer demand', 'เช่น ความต้องการผู้บริโภค']
   ];
   function rankPlaceholder(i) {
-    return RANK_PH[i] || ['Criterion', 'เกณฑ์'];
+    return RANK_PH[i] || ['Criteria', 'เกณฑ์'];
   }
   function rankWeightPh(i) {
     if (i === 0) return '40';
@@ -772,7 +780,7 @@
     var now = curLang === 'th' ? ph[1] : ph[0];
     return '<input class="crit-name" type="text" maxlength="120" data-en-ph="' + ph[0] + '" data-th-ph="' + ph[1] + '" placeholder="' + now + '">' +
       '<span class="pctunit"><input class="crit-weight" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="' + rankWeightPh(i) + '"><span class="pctmark" aria-hidden="true">%</span></span>' +
-      '<button type="button" class="rankx" data-en-aria="Remove criterion" data-th-aria="ลบเกณฑ์">×</button>';
+      '<button type="button" class="rankx" data-en-aria="Remove criteria" data-th-aria="ลบเกณฑ์">×</button>';
   }
   function refreshRankRows() {
     var box = document.getElementById('rankRows');
@@ -1722,13 +1730,13 @@
       label(el, 'Research question ' + (i + 1), 'คำถามวิจัยข้อ ' + (i + 1));
     });
     document.querySelectorAll('#rankRows .rankrow').forEach(function (row, i) {
-      label(row.querySelector('.crit-name'), 'Criterion ' + (i + 1), 'เกณฑ์ที่ ' + (i + 1));
+      label(row.querySelector('.crit-name'), 'Criteria ' + (i + 1), 'เกณฑ์ที่ ' + (i + 1));
       label(row.querySelector('.crit-weight'), 'Weight ' + (i + 1), 'น้ำหนักที่ ' + (i + 1));
       var x = row.querySelector('.rankx');
       if (!x) return;
-      x.dataset.enAria = 'Remove criterion';
+      x.dataset.enAria = 'Remove criteria';
       x.dataset.thAria = 'ลบเกณฑ์';
-      var t = curLang === 'th' ? 'ลบเกณฑ์' : 'Remove criterion';
+      var t = curLang === 'th' ? 'ลบเกณฑ์' : 'Remove criteria';
       x.setAttribute('aria-label', t);
       x.title = t;
     });
