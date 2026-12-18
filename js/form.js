@@ -1667,6 +1667,7 @@
     });
     var st = document.getElementById(h).getAttribute('data-screen');
     document.body.classList.toggle('on-status', st === 'status');
+    document.body.classList.toggle('no-intro', h !== 'step1');
     setHardMin();
     var link = document.getElementById('statusLink');
     if (st === 'status') {
@@ -1722,7 +1723,7 @@
     var note = document.getElementById('draftNote');
     var step = document.querySelector('.screen.on');
     if (!note || !step) return;
-    var anchor = step.querySelector('.q') || step.querySelector('#review') || step.querySelector('.nav');
+    var anchor = step.querySelector('.idrow, .q') || step.querySelector('#review') || step.querySelector('.nav');
     if (anchor) anchor.parentNode.insertBefore(note, anchor);
     note.hidden = false;
   }
