@@ -697,7 +697,7 @@
       el.textContent = th ? 'รวม: —' : 'Total: —';
     } else if (s.mixedBlank) {
       el.className = 'ranktotal bad';
-      el.textContent = th ? MSG.rankMix.th : MSG.rankMix.en;
+      el.textContent = th ? ('รวม: ' + s.sum + '%') : ('Total: ' + s.sum + '%');
     } else if (s.sum === 100 && !s.badRange) {
       el.className = 'ranktotal ok';
       el.textContent = th ? 'รวม: 100%' : 'Total: 100%';
