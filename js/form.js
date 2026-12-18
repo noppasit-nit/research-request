@@ -1667,7 +1667,6 @@
     });
     var st = document.getElementById(h).getAttribute('data-screen');
     document.body.classList.toggle('on-status', st === 'status');
-    document.body.classList.toggle('how-compact', h === 'step2' || h === 'step3' || h === 'step4');
     setHardMin();
     var link = document.getElementById('statusLink');
     if (st === 'status') {
@@ -1797,14 +1796,6 @@
 
   function bind() {
     bindPicker();
-    var howToggle = document.getElementById('howToggle');
-    howToggle.addEventListener('click', function () {
-      var open = document.getElementById('how').classList.toggle('open');
-      howToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      howToggle.dataset.en = open ? 'Hide steps' : 'See all steps';
-      howToggle.dataset.th = open ? 'ซ่อนขั้นตอน' : 'ดูขั้นตอนทั้งหมด';
-      howToggle.textContent = howToggle.dataset[curLang];
-    });
     document.querySelectorAll('.lang button').forEach(function (b) {
       b.addEventListener('click', function () { setLang(b.dataset.lang); });
     });
