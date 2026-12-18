@@ -111,19 +111,6 @@
     <input type="text" id="topic" name="topic" aria-required="true" placeholder="e.g. Mango juice for the Vietnam market" data-en-ph="e.g. Mango juice for the Vietnam market" data-th-ph="เช่น น้ำมะม่วงสำหรับตลาดเวียดนาม">
     <div class="err" id="topicErr" data-en="Please fill this in" data-th="กรุณากรอกข้อมูลนี้">Please fill this in</div>
   </div>
-  <div class="q" data-key="research_type">
-    <span class="label" id="typeLbl" data-en="Type of research" data-th="ประเภทงานวิจัย">Type of research</span>
-    <p class="hint" id="typeHint" data-en="Choose all that apply" data-th="เลือกได้มากกว่า 1 ข้อ">Choose all that apply</p>
-    <div class="cards c2" id="typeCards" role="group" aria-required="true" aria-labelledby="typeLbl" aria-describedby="typeHint">
-      <label class="card"><input class="sr" type="checkbox" name="research_type" value="General research"><span class="t" data-en="General research" data-th="วิจัยทั่วไป">General research</span><span class="d" data-en="Answer my questions on a topic" data-th="ตอบคำถามของคุณในหัวข้อที่สนใจ">Answer my questions on a topic</span></label>
-      <label class="card"><input class="sr" type="checkbox" name="research_type" value="Ingredient or claim fit"><span class="t" data-en="Ingredient or claim fit" data-th="ความเหมาะสมของส่วนผสมหรือคำกล่าวอ้าง">Ingredient or claim fit</span><span class="d" data-en="How consumers link an ingredient to a benefit" data-th="ผู้บริโภคเชื่อมโยงส่วนผสมกับคุณประโยชน์อย่างไร">How consumers link an ingredient to a benefit</span></label>
-      <label class="card"><input class="sr" type="checkbox" name="research_type" value="White space"><span class="t" data-en="White space" data-th="ช่องว่างในตลาด">White space</span><span class="d" data-en="What nobody offers yet, and who could" data-th="สิ่งที่ยังไม่มีใครนำเสนอ และใครมีโอกาสทำได้">What nobody offers yet, and who could</span></label>
-      <label class="card"><input class="sr" type="checkbox" name="research_type" value="Market entry overview"><span class="t" data-en="Market entry overview" data-th="ภาพรวมการเข้าสู่ตลาด">Market entry overview</span><span class="d" data-en="What it takes to sell in a country" data-th="สิ่งที่ต้องเตรียมเพื่อจำหน่ายในประเทศนั้น">What it takes to sell in a country</span></label>
-      <label class="card"><input class="sr" type="checkbox" name="research_type" value="Product benchmark"><span class="t" data-en="Product benchmark" data-th="เปรียบเทียบผลิตภัณฑ์">Product benchmark</span><span class="d" data-en="Compare products side by side" data-th="เปรียบเทียบผลิตภัณฑ์แบบเคียงข้างกัน">Compare products side by side</span></label>
-      <label class="card" data-other><input class="sr" type="checkbox" name="research_type" value="Something else"><span class="t" data-en="Something else" data-th="อื่น ๆ">Something else</span><span class="d" data-en="Describe another type of research" data-th="ระบุประเภทงานวิจัยอื่นที่ต้องการ">Describe another type of research</span><input class="inline" type="text" placeholder="Something else" data-en-ph="Something else" data-th-ph="อื่น ๆ" aria-label="Something else" data-en-aria="Something else" data-th-aria="อื่น ๆ"></label>
-    </div>
-    <div class="err" id="typeErr" data-en="Please choose at least one" data-th="กรุณาเลือกอย่างน้อย 1 ข้อ">Please choose at least one</div>
-  </div>
   <div class="q" data-key="objective">
     <label class="label" for="objective" data-en="Objective" data-th="วัตถุประสงค์ของงานวิจัย">Objective</label>
     <p class="hint" id="objectiveHint" data-en="Include what you want to learn, the context, and what decision this will help you make. e.g. Decide whether to launch a 100% mango juice SKU in Vietnam by sizing the market and checking top local rivals." data-th="ระบุสิ่งที่ต้องการรู้ บริบท และเรื่องที่จะใช้ตัดสินใจ เช่น ตัดสินใจว่าจะเปิดตัวน้ำมะม่วง 100% ในเวียดนามหรือไม่ โดยดูขนาดตลาดและคู่แข่งหลัก">Include what you want to learn, the context, and what decision this will help you make. e.g. Decide whether to launch a 100% mango juice SKU in Vietnam by sizing the market and checking top local rivals.</p>
@@ -174,89 +161,16 @@
     </div>
   </div>
   <p class="optbreak" data-en="Optional details — add only what helps" data-th="รายละเอียดเพิ่มเติม — กรอกเฉพาะข้อที่เกี่ยวข้อง">Optional details — add only what helps</p>
-  <div class="q" data-key="product">
-    <span class="label" id="productLbl"><span data-en="Which product is this about?" data-th="คำขอนี้เกี่ยวกับผลิตภัณฑ์ใด?">Which product is this about?</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></span>
-    <div class="ptabs" role="tablist" aria-labelledby="productLbl">
-      <button type="button" class="on" role="tab" aria-selected="true" data-ptab="fj" data-en="Fruit juice" data-th="น้ำผลไม้">Fruit juice</button>
-      <button type="button" role="tab" aria-selected="false" data-ptab="cw" data-en="Coconut water" data-th="น้ำมะพร้าว">Coconut water</button>
-      <button type="button" role="tab" aria-selected="false" data-ptab="vj" data-en="Vegetable juice" data-th="น้ำผัก">Vegetable juice</button>
-      <button type="button" role="tab" aria-selected="false" data-ptab="cf" data-en="Canned fruit" data-th="ผลไม้กระป๋อง">Canned fruit</button>
-      <button type="button" role="tab" aria-selected="false" data-ptab="da" data-en="Dairy" data-th="ผลิตภัณฑ์นม">Dairy</button>
-      <button type="button" role="tab" aria-selected="false" data-ptab="pb" data-en="Plant-based" data-th="ผลิตภัณฑ์จากพืช">Plant-based</button>
-    </div>
-    <div class="pgrid" data-pgrid="fj">
-      <label class="pcard"><input class="sr" type="checkbox" name="product" value="Malee Premium"><div class="img"><img src="img/malee-premium.webp" alt="Malee Premium" width="600" height="600" loading="lazy"></div><div class="nm">Malee Premium</div></label>
-      <label class="pcard"><input class="sr" type="checkbox" name="product" value="Malee Signature"><div class="img"><img src="img/malee-signature.webp" alt="Malee Signature" width="600" height="600" loading="lazy"></div><div class="nm">Malee Signature</div></label>
-      <label class="pcard"><input class="sr" type="checkbox" name="product" value="Malee Tropical"><div class="img"><img src="img/malee-tropical.webp" alt="Malee Tropical" width="600" height="600" loading="lazy"></div><div class="nm">Malee Tropical</div></label>
-    </div>
-    <div class="pgrid hidden" data-pgrid="cw">
-      <label class="pcard"><input class="sr" type="checkbox" name="product" value="100% coconut"><div class="img"><img src="img/100-coconut.webp" alt="100% coconut" width="600" height="600" loading="lazy"></div><div class="nm">100% coconut</div></label>
-      <label class="pcard"><input class="sr" type="checkbox" name="product" value="Liposos Coconut"><div class="img"><img src="img/liposos-coconut.webp" alt="Liposos Coconut" width="600" height="600" loading="lazy"></div><div class="nm">Liposos Coconut</div></label>
-      <label class="pcard"><input class="sr" type="checkbox" name="product" value="Namhom coconut"><div class="img"><img src="img/namhom-coconut.webp" alt="Namhom coconut" width="600" height="600" loading="lazy"></div><div class="nm">Namhom coconut</div></label>
-    </div>
-    <div class="pgrid hidden" data-pgrid="vj">
-      <label class="pcard"><input class="sr" type="checkbox" name="product" value="Malee Power Plant"><div class="img"><img src="img/malee-power-plant.webp" alt="Malee Power Plant" width="600" height="600" loading="lazy"></div><div class="nm">Malee Power Plant</div></label>
-    </div>
-    <div class="pgrid hidden" data-pgrid="cf">
-      <label class="pcard"><input class="sr" type="checkbox" name="product" value="Canned fruit"><div class="img"><img src="img/canned-fruit.webp" alt="Canned fruit" width="600" height="600" loading="lazy"></div><div class="nm" data-en="Canned fruit" data-th="ผลไม้กระป๋อง">Canned fruit</div></label>
-    </div>
-    <div class="pgrid hidden" data-pgrid="da">
-      <label class="pcard"><input class="sr" type="checkbox" name="product" value="Dairy"><div class="img"><img src="img/dairy.webp" alt="Dairy" width="600" height="600" loading="lazy"></div><div class="nm" data-en="Dairy" data-th="ผลิตภัณฑ์นม">Dairy</div></label>
-    </div>
-    <div class="pgrid hidden" data-pgrid="pb">
-      <label class="pcard"><input class="sr" type="checkbox" name="product" value="Malee i-Corn"><div class="img"><img src="img/malee-i-corn.webp" alt="Malee i-Corn" width="600" height="600" loading="lazy"></div><div class="nm">Malee i-Corn</div></label>
-    </div>
-    <div class="plaincards" data-multi-cards>
-      <label class="card"><input class="sr" type="checkbox" name="product" value="New product idea"><span class="t" data-en="New product idea" data-th="แนวคิดผลิตภัณฑ์ใหม่">New product idea</span></label>
-      <label class="card"><input class="sr" type="checkbox" name="product" value="Not a specific product"><span class="t" data-en="Not a specific product" data-th="ไม่เจาะจงผลิตภัณฑ์">Not a specific product</span></label>
-    </div>
-  </div>
-  <div class="q" id="catQ" data-key="product_category" style="display:none">
-    <span class="label" id="catLbl"><span data-en="Product category" data-th="หมวดผลิตภัณฑ์">Product category</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></span>
-    <div class="chips" id="catChips" data-multi role="group" aria-labelledby="catLbl">
-      <label class="chip"><input class="sr" type="checkbox" name="product_category" value="Fruit juice"><span data-en="Fruit juice" data-th="น้ำผลไม้">Fruit juice</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="product_category" value="Coconut water"><span data-en="Coconut water" data-th="น้ำมะพร้าว">Coconut water</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="product_category" value="Vegetable juice"><span data-en="Vegetable juice" data-th="น้ำผัก">Vegetable juice</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="product_category" value="Canned fruit"><span data-en="Canned fruit" data-th="ผลไม้กระป๋อง">Canned fruit</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="product_category" value="Dairy"><span data-en="Dairy" data-th="ผลิตภัณฑ์นม">Dairy</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="product_category" value="Plant-based"><span data-en="Plant-based" data-th="ผลิตภัณฑ์จากพืช">Plant-based</span></label>
-      <label class="chip" data-other><input class="sr" type="checkbox" name="product_category" value="Other"><span data-en="Other" data-th="อื่น ๆ">Other</span></label>
-    </div>
-    <div class="chip-other-field"><input type="text" placeholder="Other" data-en-ph="Other" data-th-ph="อื่น ๆ" aria-label="Other product category" data-en-aria="Other product category" data-th-aria="หมวดผลิตภัณฑ์อื่น"></div>
-    <div class="err" id="catErr" data-en="Please fill this in" data-th="กรุณากรอกข้อมูลนี้">Please fill this in</div>
-  </div>
   <div class="q" data-key="target_consumer">
     <label class="label" for="consumer"><span data-en="Who's the target consumer?" data-th="กลุ่มผู้บริโภคเป้าหมายคือใคร?">Who's the target consumer?</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></label>
     <input type="text" id="consumer" name="target_consumer" placeholder="e.g. Office workers 25–40 who care about health" data-en-ph="e.g. Office workers 25–40 who care about health" data-th-ph="เช่น พนักงานออฟฟิศอายุ 25–40 ปีที่ใส่ใจสุขภาพ">
-  </div>
-  <div class="q" data-key="cover">
-    <span class="label" id="coverLbl"><span data-en="What should the research cover?" data-th="ต้องการให้งานวิจัยครอบคลุมเรื่องใดบ้าง?">What should the research cover?</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></span>
-    <div class="chips" id="coverChips" data-multi role="group" aria-labelledby="coverLbl">
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Market size"><span data-en="Market size" data-th="ขนาดตลาด">Market size</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Market share"><span data-en="Market share" data-th="ส่วนแบ่งตลาด">Market share</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Growth"><span data-en="Growth" data-th="การเติบโต">Growth</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Trends"><span data-en="Trends" data-th="แนวโน้ม">Trends</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Pricing"><span data-en="Pricing" data-th="การกำหนดราคา">Pricing</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="New launches"><span data-en="New launches" data-th="ผลิตภัณฑ์เปิดตัวใหม่">New launches</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Competitors"><span data-en="Competitors" data-th="คู่แข่ง">Competitors</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Consumer insight"><span data-en="Consumer insight" data-th="ข้อมูลเชิงลึกผู้บริโภค">Consumer insight</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Distribution and channels"><span data-en="Distribution and channels" data-th="การจัดจำหน่ายและช่องทางขาย">Distribution and channels</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Regulation and labelling"><span data-en="Regulation and labelling" data-th="กฎระเบียบและฉลาก">Regulation and labelling</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Ingredients and claims"><span data-en="Ingredients and claims" data-th="ส่วนผสมและคำกล่าวอ้าง">Ingredients and claims</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Flavor and format"><span data-en="Flavor and format" data-th="รสชาติและรูปแบบ">Flavor and format</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Packaging"><span data-en="Packaging" data-th="บรรจุภัณฑ์">Packaging</span></label>
-      <label class="chip"><input class="sr" type="checkbox" name="cover" value="Raw material and supply"><span data-en="Raw material and supply" data-th="วัตถุดิบและการจัดหา">Raw material and supply</span></label>
-      <label class="chip" data-other><input class="sr" type="checkbox" name="cover" value="Other"><span data-en="Other" data-th="อื่น ๆ">Other</span></label>
-    </div>
-    <div class="chip-other-field"><input type="text" placeholder="e.g. halal certification" data-en-ph="e.g. halal certification" data-th-ph="เช่น การรับรองฮาลาล" aria-label="Other topic to cover" data-en-aria="Other topic to cover" data-th-aria="หัวข้ออื่นที่ต้องการให้ครอบคลุม"></div>
-    <div class="err" id="coverErr" data-en="Please fill this in" data-th="กรุณากรอกข้อมูลนี้">Please fill this in</div>
   </div>
   <div class="q" data-key="competitors">
     <label class="label" for="comp"><span data-en="Competitors or options to compare" data-th="คู่แข่งหรือทางเลือกที่ต้องการเปรียบเทียบ">Competitors or options to compare</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></label>
     <textarea id="comp" name="competitors" rows="2" placeholder="e.g. Tipco, Unif, Malee; or 3 Vietnam distributors" data-en-ph="e.g. Tipco, Unif, Malee; or 3 Vietnam distributors" data-th-ph="เช่น Tipco, Unif, Malee หรือตัวแทนจำหน่าย 3 รายในเวียดนาม"></textarea>
   </div>
   <div class="q" data-key="ranking_criteria">
-    <span class="label" id="rankLbl"><span data-en="Ranking criteria and weights" data-th="เกณฑ์การให้คะแนนและน้ำหนัก">Ranking criteria and weights</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></span>
+    <span class="label" id="rankLbl"><span data-en="Ranking criteria and weights" data-th="เกณฑ์การจัดอันดับและน้ำหนัก">Ranking criteria and weights</span> <span class="opt" data-en="(optional)" data-th="(ไม่บังคับ)">(optional)</span></span>
     <p class="hint" id="rankHint"><strong data-en="Ranking or comparison request?" data-th="เป็นงานจัดอันดับหรือเปรียบเทียบหรือไม่?">Ranking or comparison request?</strong> <span data-en="Add your criteria and weights below, or leave blank to let AI decide." data-th="ระบุเกณฑ์และน้ำหนักด้านล่าง หรือเว้นว่างไว้เพื่อให้ AI ช่วยกำหนด">Add your criteria and weights below, or leave blank to let AI decide.</span></p>
     <p class="hint" id="rankNote" data-en="We use free public sources only — if a metric isn't public, we'll note it rather than guess." data-th="เราใช้แหล่งข้อมูลสาธารณะที่เข้าถึงได้ฟรีเท่านั้น หากไม่มีตัวเลขสาธารณะจะระบุว่าไม่มีข้อมูลแทนการคาดเดา">We use free public sources only — if a metric isn't public, we'll note it rather than guess.</p>
     <div class="rankrows" id="rankRows" role="group" aria-labelledby="rankLbl" aria-describedby="rankHint rankNote">
@@ -371,7 +285,7 @@
     <div class="search"><input type="search" id="ticketSearch" placeholder="Search ticket number, e.g. REQ-0042" data-en-ph="Search ticket number, e.g. REQ-0042" data-th-ph="ค้นหาหมายเลขคำขอ เช่น REQ-0042" aria-label="Search ticket number" data-en-aria="Search ticket number" data-th-aria="ค้นหาหมายเลขคำขอ"></div>
     <select id="sortSel" aria-label="Sort" data-en-aria="Sort" data-th-aria="เรียงลำดับ">
       <option value="newest" data-en="Newest" data-th="ใหม่ล่าสุด">Newest</option>
-      <option value="oldest" data-en="Oldest" data-th="เก่าสุด">Oldest</option>
+      <option value="oldest" data-en="Oldest" data-th="เก่าที่สุด">Oldest</option>
       <option value="ticket" data-en="Ticket number" data-th="หมายเลขคำขอ">Ticket number</option>
       <option value="status" data-en="Status" data-th="สถานะ">Status</option>
     </select>
