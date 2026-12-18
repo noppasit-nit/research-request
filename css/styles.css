@@ -343,6 +343,22 @@
 
   /* v2 sketch additions */
   #deptOtherField { margin-top: 10px; max-width: 100%; }
+  @media (min-width: 720px) {
+    [data-key="department"]:has(#deptOtherField.show) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 20px;
+      align-items: center;
+    }
+    [data-key="department"]:has(#deptOtherField.show) > .label,
+    [data-key="department"]:has(#deptOtherField.show) > .err {
+      grid-column: 1 / -1;
+    }
+    [data-key="department"]:has(#deptOtherField.show) > #deptOtherField {
+      margin-top: 0;
+      max-width: none;
+    }
+  }
   @media (max-width: 600px) {
     .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 10px; row-gap: 10px; }
     .steps li { padding-top: 6px; }
