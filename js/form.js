@@ -1290,7 +1290,7 @@
     asList(values).forEach(function (v) {
       if (v === 'Other' || v === 'Something else') {
         var t = (otherText || '').trim();
-        out.push(t ? v + ': ' + t : v);
+        out.push(t || v);
       } else out.push(v);
     });
     return out;
@@ -1318,7 +1318,7 @@
         (d.countries || []).forEach(function (v) { if (v !== 'Other') out.push(v); });
         (d.countries_extra || []).forEach(function (x) {
           if (x.c) out.push(BYCODE[x.c] ? BYCODE[x.c][1] : x.c);
-          else if (String(x.t || '').trim()) out.push('Other: ' + String(x.t).trim());
+          else if (String(x.t || '').trim()) out.push(String(x.t).trim());
         });
         return out;
       })(),
@@ -1431,7 +1431,7 @@
       if (c.hasAttribute('data-other')) {
         var f = c.parentElement.nextElementSibling;
         var i = f && f.querySelector('input');
-        if (i && i.value.trim()) t += ': ' + i.value.trim();
+        if (i && i.value.trim()) t = i.value.trim();
       }
       out.push(t);
     });
