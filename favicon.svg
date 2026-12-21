@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .fg{fill:#0f766e;stroke:#0f766e}
+    .bg{fill:none;stroke:none}
+    .ink{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
+    .lens{fill:#fff;stroke:#0f766e;stroke-width:2}
+    .handle{fill:none;stroke:#0f766e;stroke-width:2.2;stroke-linecap:round}
+    @media (prefers-color-scheme:dark){.fg{fill:#14b8a6;stroke:#14b8a6}.bg{fill:#0f172a;stroke:#0f172a}}
+    @media (prefers-color-scheme:dark){.lens{stroke:#14b8a6}.handle{stroke:#14b8a6}}
+  </style>
+  <rect class="bg" width="32" height="32" rx="6"/>
+  <rect class="fg" x="4" y="3" width="17" height="23" rx="3"/>
+  <path class="ink" d="M8 9.5h9M8 14h6.5"/>
+  <circle class="lens" cx="21" cy="21" r="6"/>
+  <path class="handle" d="M25.5 25.5L29 29"/>
+</svg>
