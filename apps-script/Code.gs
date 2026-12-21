@@ -221,34 +221,54 @@ function saveRequest_(data) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss.getSheetByName('Requests');
     if (!sheet) return { ok: false, error: 'Requests tab not found' };
-    ensureHeaders_(sheet);
-    var cols = headerMap_(sheet);
+    if (sheet.getLastRow() === 0) ensureHeaders_(sheet);
 
+    var width = sheet.getLastColumn();
+    var headers = width > 0 ? sheet.getRange(1, 1, 1, width).getValues()[0] : [];
+    var cols = {};
+    var writeWidth = 0;
+    for (var c = 0; c < headers.length; c++) {
+      var h = String(headers[c] || '').trim();
+      if (h && !cols[h]) cols[h] = c + 1;
+      if (h === 'Ticket' || h === 'Submitted' || h === 'Status' || KEY_BY_HEADER[h]) writeWidth = c + 1;
+    }
+
+    var tCol = cols['Ticket'] || 1;
+    var reqCol = cols['Request ID'] || 0;
+    var lastRow = sheet.getLastRow();
+    var existing = [];
+    if (lastRow >= 2) {
+      existing = sheet.getRange(2, 1, lastRow - 1, Math.max(tCol, reqCol || 1)).getValues();
+    }
 
     // Dedupe: a retry with the same request_id gets the ticket already saved.
     var reqId = String(data.request_id || '').trim();
-    if (reqId && cols['Request ID']) {
-      var existing = findByRequestId_(sheet, cols, reqId);
-      if (existing) {
-        duplicate = true;
-        ticket = existing;
+    if (reqId && reqCol) {
+      for (var d = 0; d < existing.length; d++) {
+        if (String(existing[d][reqCol - 1] || '').trim() === reqId) {
+          duplicate = true;
+          ticket = String(existing[d][tCol - 1] || '');
+          break;
+        }
       }
     }
 
 
     if (!duplicate) {
-      var n = maxTicketNumber_(sheet, cols['Ticket'] || 1) + 1;
+      var maxN = 0;
+      var lastTicketRow = 1;
+      for (var r = 0; r < existing.length; r++) {
+        var ticketVal = String(existing[r][tCol - 1] || '').trim();
+        if (ticketVal) lastTicketRow = r + 2;
+        var m = /^REQ-(\d+)$/.exec(ticketVal);
+        if (!m) continue;
+        var v = parseInt(m[1], 10);
+        if (v > maxN) maxN = v;
+      }
+      var n = maxN + 1;
       ticket = 'REQ-' + ('0000' + n).slice(-4);
       submitted = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ssXXX");
 
-
-      var width = sheet.getLastColumn();
-      var headers = sheet.getRange(1, 1, 1, width).getValues()[0];
-      var writeWidth = 0;
-      for (var c = 0; c < width; c++) {
-        var h = String(headers[c] || '').trim();
-        if (h === 'Ticket' || h === 'Submitted' || h === 'Status' || KEY_BY_HEADER[h]) writeWidth = c + 1;
-      }
       var row = [];
       for (var c2 = 0; c2 < writeWidth; c2++) {
         var h2 = String(headers[c2] || '').trim();
@@ -258,20 +278,9 @@ function saveRequest_(data) {
         else if (KEY_BY_HEADER[h2]) row.push(cell_(data[KEY_BY_HEADER[h2]]));
         else row.push('');
       }
-      var tCol = cols['Ticket'] || 1;
-      var lastTicketRow = 1;
-      var lastRow = sheet.getLastRow();
-      if (lastRow >= 2) {
-        var tickets = sheet.getRange(2, tCol, lastRow - 1, 1).getValues();
-        for (var r = 0; r < tickets.length; r++) {
-          if (String(tickets[r][0] || '').trim()) lastTicketRow = r + 2;
-        }
-      }
       var target = lastTicketRow + 1;
       sheet.getRange(target, 1, 1, writeWidth).setValues([row]);
-      SpreadsheetApp.flush();
     }
-    try { ensureCountsTab_(ss); } catch (e2) { Logger.log('Counts tab: ' + e2); }
   } catch (err) {
     return { ok: false, error: String(err && err.message || err) };
   } finally {
@@ -320,19 +329,6 @@ function headerMap_(sheet) {
     if (h && !map[h]) map[h] = i + 1;
   }
   return map;
-}
-
-
-function findByRequestId_(sheet, cols, reqId) {
-  var last = sheet.getLastRow();
-  if (last < 2) return null;
-  var ids = sheet.getRange(2, cols['Request ID'], last - 1, 1).getValues();
-  var tCol = cols['Ticket'] || 1;
-  var tickets = sheet.getRange(2, tCol, last - 1, 1).getValues();
-  for (var i = 0; i < ids.length; i++) {
-    if (String(ids[i][0]).trim() === reqId) return String(tickets[i][0] || '');
-  }
-  return null;
 }
 
 
@@ -396,22 +392,6 @@ function columnLetter_(n) {
     n = Math.floor((n - 1) / 26);
   }
   return s;
-}
-
-
-/** Highest existing REQ-NNNN number in the Ticket column, or 0 if there are none. */
-function maxTicketNumber_(sheet, tCol) {
-  var last = sheet.getLastRow();
-  if (last < 2) return 0;
-  var ids = sheet.getRange(2, tCol || 1, last - 1, 1).getValues();
-  var max = 0;
-  for (var i = 0; i < ids.length; i++) {
-    var m = /^REQ-(\d+)$/.exec(String(ids[i][0]).trim());
-    if (!m) continue;
-    var v = parseInt(m[1], 10);
-    if (v > max) max = v;
-  }
-  return max;
 }
 
 

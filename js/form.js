@@ -46,6 +46,7 @@
   var dirty = false;
   var submittedLock = false;
   var sending = false;
+  var submitLabelTimer = 0;
   var lastFormStep = 'step1';
   var attempted = {};
   var focusOnRoute = null;
@@ -1240,7 +1241,20 @@
     var box = document.getElementById(id);
     while (box.children.length > keep) box.removeChild(box.lastChild);
   }
+  function clearSubmitLabelTimer() {
+    if (submitLabelTimer) {
+      clearTimeout(submitLabelTimer);
+      submitLabelTimer = 0;
+    }
+  }
+  function setSubmitLabel(en, th) {
+    var btn = document.getElementById('submitBtn');
+    btn.dataset.en = en;
+    btn.dataset.th = th;
+    btn.textContent = curLang === 'th' ? th : en;
+  }
   function resetSubmitBtn() {
+    clearSubmitLabelTimer();
     sending = false;
     var btn = document.getElementById('submitBtn');
     btn.disabled = false;
@@ -1352,6 +1366,7 @@
     else route();
   }
   function onFail() {
+    clearSubmitLabelTimer();
     sending = false;
     var btn = document.getElementById('submitBtn');
     btn.disabled = false;
@@ -1372,9 +1387,13 @@
     sending = true;
     var btn = document.getElementById('submitBtn');
     btn.disabled = true;
-    btn.dataset.en = 'Sending…';
-    btn.dataset.th = 'กำลังส่ง…';
-    btn.textContent = curLang === 'th' ? 'กำลังส่ง…' : 'Sending…';
+    setSubmitLabel('Sending…', 'กำลังส่ง…');
+    clearSubmitLabelTimer();
+    submitLabelTimer = setTimeout(function () {
+      submitLabelTimer = 0;
+      if (!sending) return;
+      setSubmitLabel('Saving ticket…', 'กำลังบันทึกหมายเลขคำขอ…');
+    }, 1000);
     var payload = buildPayload(collect());
     var ctrl = new AbortController();
     var timer = setTimeout(function () { ctrl.abort(); }, 20000);
@@ -1394,6 +1413,7 @@
       onFail();
     }).then(function () {
       clearTimeout(timer);
+      clearSubmitLabelTimer();
     });
   }
 
