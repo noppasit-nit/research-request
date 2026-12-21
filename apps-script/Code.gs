@@ -74,20 +74,12 @@ function doPost(e) {
 function doGet(e) {
   try {
     if (e && e.parameter && e.parameter.mode === 'options') {
-      var cache = CacheService.getScriptCache();
-      var cached = cache.get('options_v1');
-      if (cached) {
-        return ContentService.createTextOutput(cached).setMimeType(ContentService.MimeType.JSON);
-      }
       var ssOpt = SpreadsheetApp.getActiveSpreadsheet();
-      var payload = {
+      return json_({
         ok: true,
         departments: readOptionsTab_(ssOpt, 'Departments'),
         used_by: readOptionsTab_(ssOpt, 'Used by')
-      };
-      var raw = JSON.stringify(payload);
-      cache.put('options_v1', raw, 60);
-      return ContentService.createTextOutput(raw).setMimeType(ContentService.MimeType.JSON);
+      });
     }
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Requests');
     var last = sheet.getLastRow();
