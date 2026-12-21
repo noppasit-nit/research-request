@@ -3,6 +3,8 @@
   'use strict';
 
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwnpILCDo8-P3nRT8WPioyXnZK76BrFCCQH3gaWwCpAvIFs0drzrjP1tbn32sV9l1gDZg/exec';
+  var API_URL = ENDPOINT;
+  var OPTIONS_KEY = 'malee_rr_options_v1';
   /* v3 is the 4-step form. v2 drafts (8 steps, different fields) are left unread. */
   var DRAFT_KEY = 'maleeResearchDraftV3';
   var DRAFT_LEGACY = 'maleeResearchDraft';
@@ -55,6 +57,7 @@
   var draftNoteOn = false;
   var routedStep = '';
   var DRAFT_MS = 7 * 24 * 60 * 60 * 1000;
+  var liveOptions = null;
 
   function q(key) {
     return document.querySelector('.q[data-key="' + key + '"]');
@@ -139,6 +142,152 @@
   function syncDept() {
     var other = document.getElementById('dept').value === 'Other';
     document.getElementById('deptOtherField').classList.toggle('show', other);
+  }
+  function optionLabel(en, th) {
+    return curLang === 'th' ? (th || en) : en;
+  }
+  function normalizeOptionList(list) {
+    var out = [];
+    var seen = {};
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var en = String(item.en || '').trim();
+      var th = String(item.th || '').trim();
+      if (!en || en.toLowerCase() === 'other') return;
+      var key = en.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push({ en: en, th: th });
+    });
+    return out;
+  }
+  function validOptionsPayload(data) {
+    if (!data || data.ok !== true) return null;
+    var departments = normalizeOptionList(data.departments);
+    var usedBy = normalizeOptionList(data.used_by);
+    if (!departments.length || !usedBy.length) return null;
+    return { departments: departments, used_by: usedBy };
+  }
+  function serializeOptions(opts) {
+    return JSON.stringify({ departments: opts.departments, used_by: opts.used_by });
+  }
+  function renderDeptOptions(list) {
+    var sel = document.getElementById('dept');
+    if (!sel) return;
+    var prev = sel.value;
+    var otherEl = document.getElementById('deptOther');
+    var otherVal = otherEl ? otherEl.value : '';
+    sel.textContent = '';
+    var placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.selected = true;
+    placeholder.disabled = true;
+    placeholder.hidden = true;
+    sel.appendChild(placeholder);
+    var found = false;
+    (list || []).forEach(function (item) {
+      var opt = document.createElement('option');
+      opt.value = item.en;
+      opt.dataset.en = item.en;
+      opt.dataset.th = item.th || item.en;
+      opt.textContent = optionLabel(item.en, item.th);
+      if (item.en === prev) found = true;
+      sel.appendChild(opt);
+    });
+    if (prev && prev !== 'Other' && !found) {
+      var keep = document.createElement('option');
+      keep.value = prev;
+      keep.dataset.en = prev;
+      keep.dataset.th = prev;
+      keep.textContent = prev;
+      sel.appendChild(keep);
+    }
+    var other = document.createElement('option');
+    other.value = 'Other';
+    other.dataset.en = 'Other';
+    other.dataset.th = 'อื่น ๆ';
+    other.textContent = optionLabel('Other', 'อื่น ๆ');
+    sel.appendChild(other);
+    if (prev) sel.value = prev;
+    if (otherEl) otherEl.value = otherVal;
+    syncDept();
+  }
+  function renderUsedByChips(list) {
+    var box = document.getElementById('usedChips');
+    if (!box) return;
+    var checked = {};
+    box.querySelectorAll('input[name="used_by"]').forEach(function (i) {
+      if (i.checked) checked[i.value] = true;
+    });
+    var otherText = chipOtherValue('usedChips');
+    box.textContent = '';
+    function addChip(en, th, isOther) {
+      var lab = document.createElement('label');
+      lab.className = 'chip';
+      if (isOther) lab.setAttribute('data-other', '');
+      var inp = document.createElement('input');
+      inp.className = 'sr';
+      inp.type = 'checkbox';
+      inp.name = 'used_by';
+      inp.value = isOther ? 'Other' : en;
+      if (checked[inp.value]) inp.checked = true;
+      var span = document.createElement('span');
+      var labelEn = isOther ? 'Other' : en;
+      var labelTh = isOther ? 'อื่น ๆ' : (th || en);
+      span.dataset.en = labelEn;
+      span.dataset.th = labelTh;
+      span.textContent = optionLabel(labelEn, labelTh);
+      lab.appendChild(inp);
+      lab.appendChild(span);
+      box.appendChild(lab);
+      if (inp.checked) lab.classList.add('sel');
+    }
+    var seen = {};
+    (list || []).forEach(function (item) {
+      addChip(item.en, item.th, false);
+      seen[item.en] = true;
+    });
+    Object.keys(checked).forEach(function (v) {
+      if (v && v !== 'Other' && !seen[v]) addChip(v, v, false);
+    });
+    addChip('Other', 'อื่น ๆ', true);
+    setChipOther('usedChips', otherText);
+  }
+  function applySheetOptions(opts, persistCache) {
+    if (!opts) return;
+    var next = serializeOptions(opts);
+    var prev = liveOptions ? serializeOptions(liveOptions) : '';
+    liveOptions = opts;
+    if (persistCache) {
+      try { localStorage.setItem(OPTIONS_KEY, next); } catch (e) {}
+    }
+    if (prev === next) return;
+    renderDeptOptions(opts.departments);
+    renderUsedByChips(opts.used_by);
+  }
+  function loadCachedSheetOptions() {
+    try {
+      var raw = localStorage.getItem(OPTIONS_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      var opts = validOptionsPayload({ ok: true, departments: parsed.departments, used_by: parsed.used_by });
+      if (opts) applySheetOptions(opts, false);
+    } catch (e) {}
+  }
+  function fetchSheetOptions() {
+    fetch(API_URL + '?mode=options', {
+      method: 'GET',
+      redirect: 'follow',
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.text();
+    }).then(function (text) {
+      var data = JSON.parse(String(text || '').replace(/^\uFEFF/, '').trim());
+      var opts = validOptionsPayload(data);
+      if (!opts) return;
+      applySheetOptions(opts, true);
+    }).catch(function () {});
   }
 
   /* two or more countries reveal the side-by-side question */
@@ -1639,6 +1788,14 @@
     });
     if (cpList() && !cpList().hidden) cpRender();
     else if (cpLivePair) setCpLive(cpLivePair.en, cpLivePair.th);
+    if (liveOptions) {
+      document.querySelectorAll('#dept option[data-en]').forEach(function (opt) {
+        opt.textContent = optionLabel(opt.dataset.en, opt.dataset.th);
+      });
+      document.querySelectorAll('#usedChips .chip span[data-en]').forEach(function (span) {
+        span.textContent = optionLabel(span.dataset.en, span.dataset.th);
+      });
+    }
     renderStatus();
     updateRankTotal();
     buildReview();
@@ -1975,6 +2132,7 @@
     receipt = loadReceipt();
     var saved = loadDraft();
     suppress = true;
+    loadCachedSheetOptions();
     syncDept();
     syncCompare(true);
     if (saved) {
@@ -1994,6 +2152,7 @@
     wireLimits(document);
     if (!routed) route();
     if (draftNoteOn) placeDraftNote();
+    fetchSheetOptions();
   }
 
   init();
