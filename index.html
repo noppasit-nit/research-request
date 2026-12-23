@@ -115,13 +115,13 @@
   </div>
   <div class="q" data-key="objective">
     <label class="label" for="objective" data-en="Objective" data-th="วัตถุประสงค์ของงานวิจัย">Objective</label>
-    <p class="hint" id="objectiveHint" data-en="Include what you want to learn, the context, and what decision this will help you make. e.g. Decide whether to launch a 100% mango juice SKU in Vietnam by sizing the market and checking top local rivals." data-th="ระบุสิ่งที่ต้องการรู้ บริบท และเรื่องที่จะใช้ตัดสินใจ เช่น ตัดสินใจว่าจะเปิดตัวน้ำมะม่วง 100% ในเวียดนามหรือไม่ โดยดูขนาดตลาดและคู่แข่งหลัก">Include what you want to learn, the context, and what decision this will help you make. e.g. Decide whether to launch a 100% mango juice SKU in Vietnam by sizing the market and checking top local rivals.</p>
+    <p class="hint" id="objectiveHint" data-en="What decision will this support? (e.g. new market, trends, competitors)" data-th="งานนี้จะช่วยตัดสินใจเรื่องใด (เช่น ตลาดใหม่ เทรนด์ คู่แข่ง)">What decision will this support? (e.g. new market, trends, competitors)</p>
     <textarea id="objective" name="objective" rows="3" aria-required="true" aria-describedby="objectiveHint"></textarea>
     <div class="err" id="objectiveErr" data-en="Please fill this in" data-th="กรุณากรอกข้อมูลนี้">Please fill this in</div>
   </div>
   <div class="q" data-key="questions">
     <span class="label" id="qLbl" data-en="Your research questions" data-th="คำถามวิจัยของคุณ">Your research questions</span>
-    <p class="hint" id="qHint" data-en="Most important first. e.g. Which mango juice brands lead in Vietnam?" data-th="เรียงจากข้อที่สำคัญที่สุด เช่น น้ำมะม่วงแบรนด์ใดเป็นผู้นำในเวียดนาม">Most important first. e.g. Which mango juice brands lead in Vietnam?</p>
+    <p class="hint" id="qHint" data-en="List most important first." data-th="เรียงจากคำถามที่สำคัญที่สุดก่อน">List most important first.</p>
     <div class="rows" id="qrows" role="group" aria-required="true" aria-labelledby="qLbl" aria-describedby="qHint">
       <div class="row"><span class="n">1</span><span class="inbox"><input type="text"></span></div>
       <div class="row"><span class="n">2</span><span class="inbox"><input type="text"></span></div>
@@ -224,6 +224,7 @@
     <label class="label" for="hard" data-en="Hard deadline" data-th="กำหนดส่งที่ช้าที่สุด">Hard deadline</label>
     <p class="hint" id="hardHint" data-en="The last date this is still useful" data-th="วันสุดท้ายที่งานวิจัยนี้ยังใช้ประโยชน์ได้">The last date this is still useful</p>
     <input type="date" id="hard" name="hard_deadline" aria-required="true" aria-describedby="hardHint">
+    <p class="warn" id="hardWarn" hidden role="status" data-en="Tight timeline — we may prioritize your top questions first." data-th="ระยะเวลากระชั้นชิด — ทีมอาจจัดลำดับความสำคัญจากคำถามหลักก่อน">Tight timeline — we may prioritize your top questions first.</p>
     <div class="err" id="hardErr" data-en="Please choose a date" data-th="กรุณาเลือกวันที่">Please choose a date</div>
   </div>
   <p class="delivery" id="deliveryNote" data-en="Reports are delivered as PowerPoint (~10 slides for research content, sources separate; longer only if needed to keep key context)." data-th="รายงานจะจัดส่งเป็นไฟล์ PowerPoint (เนื้อหาวิจัยประมาณ 10 สไลด์ ไม่รวมแหล่งอ้างอิง และอาจยาวกว่านี้เฉพาะกรณีที่จำเป็นเพื่อไม่ให้เสียบริบทสำคัญ)">Reports are delivered as PowerPoint (~10 slides for research content, sources separate; longer only if needed to keep key context).</p>
@@ -241,6 +242,7 @@
   <h1 class="steptitle" tabindex="-1" data-en="Check your answers" data-th="ตรวจสอบคำตอบ">Check your answers</h1>
   <p class="revstatus" id="revStatus" aria-live="polite"></p>
   <div id="review"></div>
+  <p class="warn" id="step4HardWarn" hidden role="status" data-en="Tight timeline — we may prioritize your top questions first." data-th="ระยะเวลากระชั้นชิด — ทีมอาจจัดลำดับความสำคัญจากคำถามหลักก่อน">Tight timeline — we may prioritize your top questions first.</p>
   <div class="nav">
     <a class="btn ghost" href="#step3" data-en="Back" data-th="ย้อนกลับ">Back</a>
     <button type="button" class="btn" id="submitBtn" data-en="Submit request" data-th="ส่งคำขอ">Submit request</button>
@@ -263,6 +265,7 @@
     </ol>
     <p class="tl" data-en="Your ticket number is" data-th="หมายเลขคำขอของคุณคือ">Your ticket number is</p>
     <div class="ticket" id="ticketNo"></div>
+    <p class="warn" id="doneHardWarn" hidden role="status" data-en="Tight timeline — we may prioritize your top questions first." data-th="ระยะเวลากระชั้นชิด — ทีมอาจจัดลำดับความสำคัญจากคำถามหลักก่อน">Tight timeline — we may prioritize your top questions first.</p>
     <div class="summary">
       <dl>
         <dt data-en="Topic" data-th="หัวข้อ">Topic</dt><dd id="sumTopic"></dd>
