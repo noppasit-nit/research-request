@@ -114,6 +114,14 @@
   input.invalid, textarea.invalid, select.invalid { border-color: #b91c1c; }
   .err { color: #b91c1c; font-size: 13px; margin-top: 10px; display: none; }
   .err.show { display: block; }
+  .warn {
+    margin: 8px 0 0; padding: 8px 12px;
+    background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px;
+    color: #92400e; font-size: 13px; line-height: 1.45;
+  }
+  .warn[hidden] { display: none !important; }
+  #step4HardWarn { margin: 12px 0 0; }
+  .done .warn { max-width: 440px; margin: 0 auto 16px; text-align: left; }
 
   /* chips */
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }

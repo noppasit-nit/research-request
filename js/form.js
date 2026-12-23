@@ -4,6 +4,7 @@
 
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwnpILCDo8-P3nRT8WPioyXnZK76BrFCCQH3gaWwCpAvIFs0drzrjP1tbn32sV9l1gDZg/exec';
   var API_URL = ENDPOINT;
+  var ALLOWED_EMAIL_DOMAINS = ['malee.co.th'];
   var OPTIONS_KEY = 'malee_rr_options_v1';
   /* v3 is the 4-step form. v2 drafts (8 steps, different fields) are left unread. */
   var DRAFT_KEY = 'maleeResearchDraftV3';
@@ -17,6 +18,7 @@
     chooseAny: { en: 'Please choose at least one', th: 'กรุณาเลือกอย่างน้อย 1 ข้อ' },
     country: { en: 'Add at least one country', th: 'กรุณาเลือกอย่างน้อย 1 ประเทศ' },
     email: { en: 'Enter a valid email address', th: 'กรุณากรอกอีเมลให้ถูกต้อง' },
+    emailDomain: { en: 'Please use your @malee.co.th work email.', th: 'กรุณาใช้อีเมลบริษัท @malee.co.th' },
     date: { en: 'Please choose a date', th: 'กรุณาเลือกวันที่' },
     future: { en: 'The hard deadline must be in the future', th: 'กำหนดส่งต้องเป็นวันในอนาคต' },
     question: { en: 'Add at least one question', th: 'กรุณาเพิ่มคำถามอย่างน้อย 1 ข้อ' },
@@ -118,6 +120,71 @@
   }
   function validEmail(v) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  }
+  function emailDomain(v) {
+    var s = String(v || '');
+    var at = s.lastIndexOf('@');
+    if (at < 0) return '';
+    return s.slice(at + 1).toLowerCase();
+  }
+  function allowedEmailDomain(v) {
+    var domain = emailDomain(v);
+    if (!domain) return false;
+    var i;
+    for (i = 0; i < ALLOWED_EMAIL_DOMAINS.length; i++) {
+      if (String(ALLOWED_EMAIL_DOMAINS[i] || '').toLowerCase() === domain) return true;
+    }
+    return false;
+  }
+  function addDaysIso(iso, days) {
+    var p = String(iso || '').split('-');
+    var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + days));
+    return dt.getUTCFullYear() + '-' + pad2(dt.getUTCMonth() + 1) + '-' + pad2(dt.getUTCDate());
+  }
+  function workingDaysUntil(isoDate) {
+    var hard = String(isoDate || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(hard)) return null;
+    var today = todayBangkok();
+    if (hard <= today) return 0;
+    var cursor = addDaysIso(today, 1);
+    var count = 0;
+    while (cursor <= hard) {
+      var p = cursor.split('-');
+      var dow = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay();
+      if (dow !== 0 && dow !== 6) count++;
+      cursor = addDaysIso(cursor, 1);
+    }
+    return count;
+  }
+  function tightHardDeadline(isoDate) {
+    var n = workingDaysUntil(isoDate);
+    return n !== null && n < 3;
+  }
+  function setWarnVisible(el, on) {
+    if (!el) return;
+    el.hidden = !on;
+    if (on) el.textContent = curLang === 'th' ? el.dataset.th : el.dataset.en;
+  }
+  function updateHardWarn() {
+    var warn = document.getElementById('hardWarn');
+    var step4Warn = document.getElementById('step4HardWarn');
+    var hard = document.getElementById('hard');
+    var show = !!(hard && tightHardDeadline(hard.value) && !deadlinePast());
+    setWarnVisible(warn, show);
+    setWarnVisible(step4Warn, show);
+    if (hard) {
+      var parts = (hard.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (id) {
+        return id && id !== 'hardWarn';
+      });
+      if (show) parts.push('hardWarn');
+      if (parts.length) hard.setAttribute('aria-describedby', parts.join(' '));
+      else hard.removeAttribute('aria-describedby');
+    }
+  }
+  function updateDoneHardWarn() {
+    var warn = document.getElementById('doneHardWarn');
+    var show = !!(receipt && tightHardDeadline(receipt.hard));
+    setWarnVisible(warn, show);
   }
 
   function syncChoice(input) {
@@ -733,6 +800,7 @@
       var email = val('email');
       if (!email) bad(q('work_email'), 'emailErr', MSG.fill);
       else if (!validEmail(email)) bad(q('work_email'), 'emailErr', MSG.email);
+      else if (!allowedEmailDomain(email)) bad(q('work_email'), 'emailErr', MSG.emailDomain);
       if (!document.getElementById('dept').value) bad(q('department'), 'deptErr', MSG.choose);
       else if (document.getElementById('dept').value === 'Other' && !val('deptOther')) {
         bad(q('department'), 'deptErr', MSG.deptOther, document.getElementById('deptOther'));
@@ -1296,6 +1364,8 @@
       attempted[n] = false;
     }
     resetSubmitBtn();
+    updateHardWarn();
+    updateDoneHardWarn();
     suppress = false;
   }
 
@@ -1526,7 +1596,7 @@
         if (r[1] && empty) miss++;
         else if (r[0] === 'department' && document.getElementById('dept').value === 'Other' && !val('deptOther')) miss++;
         else if (incompleteOther(r[0])) miss++;
-        else if (r[0] === 'work_email' && !validEmail(val('email'))) fix++;
+        else if (r[0] === 'work_email' && (!validEmail(val('email')) || !allowedEmailDomain(val('email')))) fix++;
         else if (r[0] === 'hard_deadline' && !empty && deadlinePast()) miss++;
         else if (r[0] === 'ranking_criteria' && rankProblem()) fix++;
       });
@@ -1593,6 +1663,8 @@
         if (incompleteOther(r[0])) value.appendChild(el('div', 'miss', MSG.fill[curLang]));
         if (r[0] === 'work_email' && v && !validEmail(String(v).trim())) {
           value.appendChild(el('div', 'miss', MSG.emailReview[curLang]));
+        } else if (r[0] === 'work_email' && v && validEmail(String(v).trim()) && !allowedEmailDomain(String(v).trim())) {
+          value.appendChild(el('div', 'miss', MSG.emailDomain[curLang]));
         }
         if (r[0] === 'hard_deadline' && !empty && deadlinePast()) {
           value.appendChild(el('div', 'miss', MSG.future[curLang]));
@@ -1685,6 +1757,7 @@
     put('sumTopic', receipt.topic || '');
     put('sumCountries', displayCountries(receipt.countries));
     put('sumDeadline', fmtIso(receipt.hard || ''));
+    updateDoneHardWarn();
   }
 
   function mapRow(row) {
@@ -1818,6 +1891,7 @@
     }
     renderStatus();
     updateRankTotal();
+    updateHardWarn();
     buildReview();
     buildDone();
     dirty = true;
@@ -1846,6 +1920,8 @@
     document.body.classList.toggle('on-status', st === 'status');
     document.body.classList.toggle('no-intro', h !== 'step1');
     setHardMin();
+    updateHardWarn();
+    if (h === 'done') updateDoneHardWarn();
     var link = document.getElementById('statusLink');
     if (st === 'status') {
       link.setAttribute('href', '#step1');
@@ -2020,6 +2096,7 @@
       }
       if (t.closest && t.closest('#rankRows')) updateRankTotal();
       if (t.tagName === 'TEXTAREA' || t.type === 'text') refreshCount(t);
+      if (t.id === 'hard') updateHardWarn();
       var n = stepNum(t);
       if (n && attempted[n]) validateStep(n, false);
       persist();
@@ -2048,6 +2125,7 @@
           }
         }
       }
+      if (t.id === 'hard') updateHardWarn();
       var n = stepNum(t);
       if (n && attempted[n]) validateStep(n, false);
       persist();
@@ -2139,6 +2217,7 @@
     document.getElementById('statusRetry').addEventListener('click', loadStatus);
     document.querySelector('#done a[href="#step1"]').addEventListener('click', function () {
       submittedLock = true;
+      setWarnVisible(document.getElementById('doneHardWarn'), false);
     });
   }
 
@@ -2170,6 +2249,7 @@
     suppress = false;
     nameBareInputs();
     wireLimits(document);
+    updateHardWarn();
     if (!routed) route();
     if (draftNoteOn) placeDraftNote();
     fetchSheetOptions();
